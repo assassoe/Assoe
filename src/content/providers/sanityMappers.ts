@@ -116,6 +116,7 @@ export function safeSanityAssetUrls(urls: Array<string | null> | null): string[]
 }
 
 export function toAssociationInfo(info: SanityAssociation): AssociationInfo {
+  const logoUrl = sanityAssetUrlOrUndefined(info.logoUrl);
   const iban = validIbanOrUndefined(info.bankDetails?.iban);
   const accountHolder = info.bankDetails?.accountHolder?.trim();
   const configuredShortName = associationNamePart(info.associationShortName);
@@ -128,7 +129,10 @@ export function toAssociationInfo(info: SanityAssociation): AssociationInfo {
     shortName,
     subtitle,
     shortDescription: info.shortDescription?.trim() || undefined,
-    logoUrl: sanityAssetUrlOrUndefined(info.logoUrl),
+    logoUrl,
+    homeLogoUrl: sanityAssetUrlOrUndefined(info.homeLogoUrl) ?? logoUrl,
+    headerLogoUrl: sanityAssetUrlOrUndefined(info.headerLogoUrl) ?? logoUrl,
+    faviconUrl: sanityAssetUrlOrUndefined(info.faviconUrl) ?? logoUrl,
     aboutText: info.aboutText?.trim() || undefined,
     aboutImageUrl: sanityAssetUrlOrUndefined(info.aboutImageUrl),
     taxCode: info.taxCode ?? undefined,

@@ -3,11 +3,13 @@ import { validIbanOrUndefined } from '../../shared/iban';
 import { validateEditorialImageSize } from './editorialImage';
 import { imageDescription } from './imageDescriptions';
 import { validateAssociationNamePart } from '../../shared/associationName';
+import { SiteSettingsInput } from './SiteSettingsInput';
 
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Informazioni associazione',
   type: 'document',
+  components: { input: SiteSettingsInput },
   fields: [
     defineField({
       name: 'associationName',
@@ -39,7 +41,19 @@ export const siteSettings = defineType({
       rows: 3,
       validation: (rule) => rule.max(200),
     }),
-    defineField({ name: 'logo', title: 'Logo', type: 'image', description: 'Il logo non ha il limite di 5 MB previsto per le altre immagini.' }),
+    defineField({ name: 'logo', title: 'Logo principale', type: 'image', description: 'Usato in tutto il sito. Se lo sostituisci o lo rimuovi, le varianti nelle opzioni avanzate vengono azzerate. Nessun limite di 5 MB.' }),
+    defineField({
+      name: 'logoOverrides',
+      title: 'Opzioni avanzate del logo',
+      description: 'Facoltative: carica una versione diversa solo dove serve. I campi vuoti usano il logo principale. Cambiando il principale, tutte queste personalizzazioni vengono azzerate.',
+      type: 'object',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({ name: 'home', title: 'Logo nella homepage', type: 'image', description: 'Versione per la presentazione iniziale della home.' }),
+        defineField({ name: 'header', title: 'Logo nell’header', type: 'image', description: 'Versione per la barra di navigazione, anche su mobile.' }),
+        defineField({ name: 'favicon', title: 'Icona del sito (favicon)', type: 'image', description: 'Versione per la scheda del browser. Preferisci un’immagine quadrata, leggibile anche molto piccola.' }),
+      ],
+    }),
     defineField({
       name: 'aboutText',
       title: 'Chi siamo · testo',

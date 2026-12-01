@@ -94,6 +94,10 @@ export interface AssociationInfo {
   subtitle?: string;
   shortDescription?: string;
   logoUrl?: string;
+  /** Varianti risolte dal provider: in assenza di personalizzazione usano il logo principale. */
+  homeLogoUrl?: string;
+  headerLogoUrl?: string;
+  faviconUrl?: string;
   aboutText?: string;
   aboutImageUrl?: string;
   taxCode?: string;

@@ -15,7 +15,7 @@ const subtitle = association ? association.subtitle : BRAND_SUBTITLE;
 ---
 
 <a class="brand brand--header" href={sitePath('/')} aria-label={`${name}, pagina iniziale`}>
-  {association?.logoUrl && <ContentImage src={association.logoUrl} alt="" variant="logo" eager />}
+  {association?.headerLogoUrl && <ContentImage src={association.headerLogoUrl} alt="" variant="logo" eager />}
   <span class="brand__wordmark">
     <strong class="brand__main">{shortName}</strong>
     {subtitle && <span class="brand__sub">{subtitle}</span>}
