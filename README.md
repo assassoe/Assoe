@@ -124,6 +124,8 @@ Per distribuire lo Studio, da una sessione autenticata a Sanity:
 npm --prefix studio run deploy
 ```
 
+I comandi npm dello Studio avviano la CLI Sanity con un adattatore degli stream Node per `tar` 8. Per altri comandi usare `npm --prefix studio run sanity -- <comando>`: l’avvio diretto di `sanity` non carica l’adattatore. Creazione, compressione ed estrazione restano affidate alla libreria ufficiale; l’audit non prevede eccezioni per `tar`.
+
 Le modifiche agli schemi o all’interfaccia editoriale richiedono questo deploy. Per aggiornare i contenuti del sito, pubblicarli in Sanity e verificare che una successiva build Pages termini correttamente. In caso di errore, consultare i log e ripetere il workflow dopo aver risolto il problema.
 
 ## File tecnici e privacy

@@ -5,9 +5,10 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "dev": "sanity dev",
-    "build": "sanity build",
-    "deploy": "sanity deploy",
+    "sanity": "node scripts/sanity.mjs",
+    "dev": "node scripts/sanity.mjs dev",
+    "build": "node scripts/sanity.mjs build",
+    "deploy": "node scripts/sanity.mjs deploy",
     "audit:high": "node scripts/check-audit.mjs"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "styled-components": "^6.6.0"
   },
   "overrides": {
+    "tar": "^8.0.4",
     "ws": "^8.23.0",
     "@module-federation/dts-plugin": {
       "undici": "^7.30.1"
