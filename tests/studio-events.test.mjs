@@ -39,12 +39,15 @@ const event = (_id, initiatives, date = '2026-11-12T10:00:00Z', extra = {}) => (
 
 test('Eventi offre tutti gli eventi e una navigazione ricercabile per singola iniziativa', () => {
   const { root, all, initiatives } = panes();
+  assert.equal(root.id, 'events');
+  assert.equal(root.child.spec.id, 'event-tools');
   assert.equal(root.title, 'Eventi');
   assert.equal(all.schemaType, 'event');
   assert.equal(all.title, 'Tutti gli eventi');
   assert.equal(all.kind, 'documentTypeListItem');
   assert.equal(initiatives.kind, 'documentTypeList');
   assert.equal(initiatives.schemaType, 'initiative');
+  assert.equal(initiatives.id, 'event-initiatives');
   assert.deepEqual(initiatives.defaultOrdering, [{ field: 'name', direction: 'asc' }]);
   // Questa lista naviga verso eventi: non deve intercettare l’apertura dell’editor delle iniziative.
   assert.equal(initiatives.canHandleIntent('edit', { type: 'initiative' }), false);
@@ -74,9 +77,12 @@ test('il filtro considera solo i riferimenti alle iniziative, anche con più col
 test('creare un evento da un’iniziativa precompila un riferimento con chiave stabile', async () => {
   const { initiatives } = panes();
   assert.equal(eventInitiativeTemplate.schemaType, 'event');
+  assert.equal(eventInitiativeTemplate.title, 'Evento per iniziativa');
   assert.deepEqual(eventInitiativeTemplate.parameters.map(({ name }) => name), ['initiativeId']);
   for (const id of ['natale', 'premio', 'drafts.natale']) {
     const list = initiatives.child(id).spec;
+    assert.equal(list.id, 'initiative-events');
+    assert.equal(list.title, 'Eventi dell’iniziativa');
     assert.equal(list.kind, 'documentTypeList');
     assert.equal(list.schemaType, 'event');
     assert.deepEqual(list.defaultOrdering, [{ field: 'date', direction: 'desc' }]);

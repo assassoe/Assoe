@@ -44,6 +44,8 @@ const article = (_id, initiatives = [], publishedAt = '2026-10-01T10:00:00Z') =>
 
 test('Articoli mantiene in evidenza i preferiti e offre elenchi continui senza divisioni per anno', () => {
   const { root, all, initiatives, unassigned } = panes();
+  assert.equal(root.id, 'articles');
+  assert.equal(root.child.spec.id, 'article-tools');
   assert.equal(root.title, 'Articoli');
   assert.deepEqual(root.child.spec.items.map(item => item.spec.title), [
     'In evidenza', 'Tutti gli articoli', 'Per iniziativa', 'Senza iniziativa',
@@ -52,6 +54,7 @@ test('Articoli mantiene in evidenza i preferiti e offre elenchi continui senza d
   assert.equal(all.schemaType, 'article');
   assert.deepEqual(all.defaultOrdering, [{ field: 'publishedAt', direction: 'desc' }]);
   assert.equal(initiatives.schemaType, 'initiative');
+  assert.equal(initiatives.id, 'article-initiatives');
   assert.deepEqual(initiatives.initialValueTemplates, []);
   assert.equal(initiatives.canHandleIntent('edit', { type: 'initiative' }), false);
   assert.equal(initiatives.canHandleIntent('create', { type: 'initiative' }), false);
@@ -143,12 +146,15 @@ test('creare un articolo da un’iniziativa precompila un riferimento stabile an
   const { initiatives } = panes();
   for (const id of ['prima', 'drafts.prima']) {
     const list = initiatives.child(id).spec;
+    assert.equal(list.id, 'initiative-articles');
+    assert.equal(list.title, 'Articoli dell’iniziativa');
     assert.equal(list.schemaType, 'article');
     assert.equal(list.apiVersion, '2026-03-01');
     assert.deepEqual(list.defaultOrdering, [{ field: 'publishedAt', direction: 'desc' }]);
     const [template] = list.initialValueTemplates;
     assert.equal(template.templateId, articleInitiativeTemplate.id);
     assert.equal(articleInitiativeTemplate.schemaType, 'article');
+    assert.equal(articleInitiativeTemplate.title, 'Articolo per iniziativa');
     const values = articleInitiativeTemplate.value(template.parameters);
     assert.deepEqual(values, { initiatives: [{ _key: 'initiative', _type: 'reference', _ref: 'prima' }] });
     assert.deepEqual(await ids(list, [{ ...article('nuovo'), ...values }]), ['nuovo']);
