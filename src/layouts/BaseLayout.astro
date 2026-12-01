@@ -42,10 +42,10 @@ if (socialSource) {
   socialImage = await getImage({ src: socialSource, width: 1200, height: 630, fit: 'contain', format: 'png' });
 }
 let favicon = null;
-const svgLogo = association?.logoUrl?.split(/[?#]/, 1)[0].toLowerCase().endsWith('.svg');
-if (association?.logoUrl) {
+const svgLogo = association?.faviconUrl?.split(/[?#]/, 1)[0].toLowerCase().endsWith('.svg');
+if (association?.faviconUrl) {
   try {
-    favicon = await getImage({ src: association.logoUrl, width: 64, height: 64, fit: 'contain', format: svgLogo ? 'svg' : 'png' });
+    favicon = await getImage({ src: association.faviconUrl, width: 64, height: 64, fit: 'contain', format: svgLogo ? 'svg' : 'png' });
   } catch {
     // Il logo remoto non deve impedire il rendering della pagina.
   }

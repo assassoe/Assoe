@@ -20,6 +20,7 @@
     "styled-components": "^6.6.0"
   },
   "overrides": {
+    "ws": "^8.23.0",
     "@module-federation/dts-plugin": {
       "undici": "^7.30.1"
     },
