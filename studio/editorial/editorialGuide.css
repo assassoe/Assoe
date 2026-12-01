@@ -1,0 +1,60 @@
+.editorial-guide {
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.editorial-guide p {
+  margin: 1em 0;
+}
+
+.editorial-guide li + li {
+  margin-top: 0.6em;
+}
+
+.editorial-guide ul,
+.editorial-guide ol {
+  padding-inline-start: 1.5em;
+}
+
+.editorial-guide h2 {
+  scroll-margin-top: 1.5em;
+}
+
+.editorial-guide a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.editorial-guide a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.editorial-guide__index {
+  columns: 2 16rem;
+  margin: 0;
+}
+
+.editorial-guide__index li {
+  break-inside: avoid;
+}
+
+.editorial-guide__table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.editorial-guide table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.editorial-guide th,
+.editorial-guide td {
+  padding: 0.8em;
+  border: 1px solid currentColor;
+  vertical-align: top;
+}

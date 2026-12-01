@@ -6,11 +6,13 @@ import { PERSON_ROLE_GROUPS } from '../shared/personRoles';
 import { markdownSchema } from 'sanity-plugin-markdown';
 import { createInitiativesStructure, initiativeTemplates } from './structure/initiatives';
 import { createEventsStructure, eventInitiativeTemplate } from './structure/events';
+import { createArticlesStructure, articleInitiativeTemplate } from './structure/articles';
+import { EditorialGuidePane } from './editorial/EditorialGuidePane';
 import { InitiativeSpecialSectionsAction } from './schemaTypes/InitiativeSpecialSectionsEditor';
 
 export default defineConfig({
   name: 'assoe-volontariato',
-  title: 'Asso è… Volontariato',
+  title: 'Asso è… La Strada Ci Insegna ODV',
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? '',
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
   plugins: [
@@ -22,6 +24,10 @@ export default defineConfig({
           .items([
             S.listItem().singleton('siteSettings'),
             S.listItem().singleton('homeSettings').title('Homepage'),
+            S.listItem()
+              .id('editorial-guide')
+              .title('Guida editoriale')
+              .child(S.component().id('editorial-guide').title('Guida editoriale').component(EditorialGuidePane)),
             S.divider(),
             ...S.documentTypeListItems()
               .filter((item) => !['siteSettings', 'homeSettings'].includes(item.getId() ?? ''))
@@ -54,7 +60,9 @@ export default defineConfig({
                       )
                     : item.getId() === 'event'
                       ? createEventsStructure(S)
-                      : item,
+                      : item.getId() === 'article'
+                        ? createArticlesStructure(S)
+                        : item,
               ),
           ]),
     }),
@@ -71,6 +79,7 @@ export default defineConfig({
       ...previous.filter(({ id }) => id !== 'initiative'),
       ...initiativeTemplates,
       eventInitiativeTemplate,
+      articleInitiativeTemplate,
     ],
   },
 });
