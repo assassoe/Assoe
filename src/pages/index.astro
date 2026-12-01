@@ -33,8 +33,8 @@ const featuredEvent = getNextEvent(events);
             <a class="button button--light" href={sitePath('/chi-siamo/')}>Chi siamo</a>
           </div>
         </div>
-        {association?.logoUrl ? (
-          <div class="hero__logo"><ContentImage src={association.logoUrl} alt={`Logo di ${association.name}`} variant="logoLarge" eager /></div>
+        {association?.homeLogoUrl ? (
+          <div class="hero__logo"><ContentImage src={association.homeLogoUrl} alt={`Logo di ${association.name}`} variant="logoLarge" eager /></div>
         ) : (
           <div class="hero__art" aria-hidden="true"><span>è</span></div>
         )}

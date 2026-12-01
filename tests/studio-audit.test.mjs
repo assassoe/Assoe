@@ -83,3 +83,14 @@ test('il lockfile dello Studio risolve solo undici della serie 7 con le patch di
     assert.ok(minor > 30 || (minor === 30 && patch >= 1), `undici vulnerabile: ${version}`);
   }
 });
+
+test('ogni copia di ws nello Studio include la correzione per le risposte pong senza limite', () => {
+  const lock = JSON.parse(fs.readFileSync(new URL('../studio/package-lock.json', import.meta.url), 'utf8'));
+  const versions = Object.entries(lock.packages).filter(([name]) => name.endsWith('/ws')).map(([, entry]) => entry.version);
+  assert.ok(versions.length > 0);
+  for (const version of versions) {
+    const [major, minor] = version.split('.').map(Number);
+    assert.equal(major, 8);
+    assert.ok(minor >= 23, `ws vulnerabile: ${version}`);
+  }
+});

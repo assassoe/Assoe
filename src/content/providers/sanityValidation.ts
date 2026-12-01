@@ -88,6 +88,9 @@ export interface SanityAssociation {
   associationSubtitle?: string | null;
   shortDescription?: string | null;
   logoUrl?: string | null;
+  homeLogoUrl?: string | null;
+  headerLogoUrl?: string | null;
+  faviconUrl?: string | null;
   aboutText?: string | null;
   aboutImageUrl?: string | null;
   taxCode?: string | null;
@@ -252,6 +255,9 @@ export function isSanityAssociation(value: unknown): value is SanityAssociation 
     'associationSubtitle',
     'shortDescription',
     'logoUrl',
+    'homeLogoUrl',
+    'headerLogoUrl',
+    'faviconUrl',
     'aboutText',
     'aboutImageUrl',
     'taxCode',

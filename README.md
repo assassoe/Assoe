@@ -106,7 +106,9 @@ npm --prefix studio run audit:high
 
 I test usano `node:test`. La copertura richiede almeno il 95% delle righe, il 90% dei rami e il 100% delle funzioni nel [perimetro configurato](scripts/coverage-scope.mjs); componenti Astro e CSS sono esclusi da questa misura.
 
-Il report locale si apre da `quality-reports/local/report.html`. La CI [Quality checks](.github/workflows/ci.yml) esegue i controlli e conserva report scaricabili. La scansione SonarQube Cloud è facoltativa e richiede configurazione esterna; il suo esito è distinto dai controlli obbligatori.
+Prima di ogni commit e push, eseguire con Node 24 i job completi `npm run quality:report -- --group frontend` e `npm run quality:report -- --group studio`, quindi verificare il Quality Gate SonarQube sugli stessi sorgenti e completare il report combinato. Tutti i controlli devono passare: anche un fallimento preesistente o una verifica incompleta blocca il commit.
+
+Il report locale si apre da `quality-reports/local/report.html`. La CI [Quality checks](.github/workflows/ci.yml) esegue i controlli e conserva report scaricabili. La scansione SonarQube Cloud della CI dipende dalla configurazione del ramo; il suo esito va verificato direttamente e resta obbligatorio per la consegna anche quando il workflow non la esegue.
 
 ## Pubblicazione
 
@@ -121,6 +123,8 @@ Per distribuire lo Studio, da una sessione autenticata a Sanity:
 ```bash
 npm --prefix studio run deploy
 ```
+
+I comandi npm dello Studio avviano la CLI Sanity con un adattatore degli stream Node per `tar` 8. Per altri comandi usare `npm --prefix studio run sanity -- <comando>`: l’avvio diretto di `sanity` non carica l’adattatore. Creazione, compressione ed estrazione restano affidate alla libreria ufficiale; l’audit non prevede eccezioni per `tar`.
 
 Le modifiche agli schemi o all’interfaccia editoriale richiedono questo deploy. Per aggiornare i contenuti del sito, pubblicarli in Sanity e verificare che una successiva build Pages termini correttamente. In caso di errore, consultare i log e ripetere il workflow dopo aver risolto il problema.
 
