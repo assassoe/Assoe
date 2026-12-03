@@ -29,6 +29,7 @@ const { src, alt, variant } = Astro.props;
     return {src: '/favicon/' + encodeURIComponent(src) + '/' + format};
   }`);
   fs.writeFileSync(path.join(fixture, 'src/content/index.ts'), `export const contentRepository = {
+    getAidForm: async () => null,
     listHomeSections: async () => [], listHomeNotices: async () => [], listInitiatives: async () => [],
     listArticles: async () => [], listEvents: async () => [],
   };`);

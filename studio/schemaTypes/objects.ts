@@ -39,7 +39,7 @@ export const siteContacts = defineType({
   type: 'object',
   fields: [
     defineField({ name: 'email', title: 'Email', type: 'email' }),
-    defineField({ name: 'phone', title: 'Telefono', type: 'string' }),
+    defineField({ name: 'phone', title: 'Telefono', type: 'string', description: 'Usato anche per il contatto WhatsApp accanto al modulo di aiuto. Includi il prefisso internazionale, per esempio +39.' }),
     defineField({ name: 'address', title: 'Indirizzo', type: 'string' }),
     defineField({ name: 'postalCode', title: 'CAP', type: 'string' }),
     defineField({ name: 'city', title: 'Città', type: 'string' }),

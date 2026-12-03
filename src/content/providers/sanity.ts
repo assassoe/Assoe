@@ -5,12 +5,14 @@ import { cachePromise } from '../../utils/cachePromise.ts';
 import { assertUniqueSlugs } from '../../utils/content.ts';
 import { sanityAssetUrlOrUndefined } from '../../../shared/url.ts';
 import { resolveHomeSectionOrder } from '../../../shared/homeSections.ts';
+import { parseAidForm } from '../../../shared/aidForm.ts';
 import { toInitiativeSpecialSections } from './initiativeSpecialSections.ts';
 import {
   articleByIdQuery,
   articlesByInitiativeQuery,
   articlesQuery,
   associationQuery,
+  aidFormQuery,
   eventBySlugQuery,
   eventsByInitiativeQuery,
   eventsQuery,
@@ -109,6 +111,7 @@ export function createSanityRepository(
 
   const listHomeNotices = cache(async () => toHomeNotices(await client.fetch<unknown>(homeNoticesQuery)));
   const listHomeSections = cache(async () => resolveHomeSectionOrder(await client.fetch<unknown>(homeSectionOrderQuery)));
+  const getAidForm = cache(async () => parseAidForm(await client.fetch<unknown>(aidFormQuery)));
 
   const getAssociationInfo = cache(async (): Promise<AssociationInfo | null> => {
     const info = await client.fetch<unknown>(associationQuery);
@@ -119,6 +122,7 @@ export function createSanityRepository(
   });
 
   return {
+    getAidForm,
     listHomeSections,
     listHomeNotices,
     listInitiatives,

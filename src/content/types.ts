@@ -1,6 +1,8 @@
 /** Dati che il sito usa, indipendenti dalla forma scelta dal CMS. */
 export type InitiativeArea = import('../../shared/initiativeAreas').InitiativeArea;
 export type HomeSectionId = import('../../shared/homeSections').HomeSectionId;
+export type AidFormSettings = import('../../shared/aidForm').AidFormSettings;
+export type AidFormField = import('../../shared/aidForm').AidFormField;
 
 export interface InitiativeSummary {
   id: string;
@@ -131,6 +133,7 @@ export interface HomeNotice {
 
 /** Le pagine dipendono da questo contratto, non da un client CMS. */
 export interface ContentRepository {
+  getAidForm(): Promise<AidFormSettings | null>;
   listHomeSections(): Promise<HomeSectionId[]>;
   listHomeNotices(): Promise<HomeNotice[]>;
   listInitiatives(): Promise<InitiativeSummary[]>;
