@@ -24,13 +24,14 @@ export default defineConfig({
           .items([
             S.listItem().singleton('siteSettings'),
             S.listItem().singleton('homeSettings').title('Homepage'),
+            S.listItem().singleton('aidForm').title('Dona o chiedi · modulo'),
             S.listItem()
               .id('editorial-guide')
               .title('Guida editoriale')
               .child(S.component().id('editorial-guide').title('Guida editoriale').component(EditorialGuidePane)),
             S.divider(),
             ...S.documentTypeListItems()
-              .filter((item) => !['siteSettings', 'homeSettings'].includes(item.getId() ?? ''))
+              .filter((item) => !['siteSettings', 'homeSettings', 'aidForm'].includes(item.getId() ?? ''))
               .map((item) =>
                 item.getId() === 'initiative'
                   ? createInitiativesStructure(S, (options) => orderableDocumentListDeskItem({ ...options, S, context }))
@@ -68,7 +69,7 @@ export default defineConfig({
     }),
   ],
   document: {
-    singletons: ['siteSettings', 'homeSettings'],
+    singletons: ['siteSettings', 'homeSettings', 'aidForm'],
     actions: (previous, context) => context.schemaType === 'initiative'
       ? [...previous, InitiativeSpecialSectionsAction]
       : previous,

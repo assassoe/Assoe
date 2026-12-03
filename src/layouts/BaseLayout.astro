@@ -18,6 +18,7 @@ interface Props {
   socialImage?: string;
   association?: AssociationInfo | null;
   navigationPath?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -76,7 +77,7 @@ const isCurrent = (href: string) => href === homePath ? currentPath === homePath
       <meta property="og:image:alt" content={title} />
     </>}
     {favicon && <link rel="icon" type={svgLogo ? 'image/svg+xml' : 'image/png'} href={favicon.src} />}
-    {import.meta.env.PUBLIC_SITE_PREVIEW === 'true' && <meta name="robots" content="noindex,nofollow" />}
+    {(Astro.props.noindex || import.meta.env.PUBLIC_SITE_PREVIEW === 'true') && <meta name="robots" content="noindex,nofollow" />}
     <title>{title}</title>
   </head>
   <body>

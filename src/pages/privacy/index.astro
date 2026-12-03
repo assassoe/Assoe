@@ -6,6 +6,8 @@ import { legalInformation } from '@/utils/legalInformation';
 
 const association = await getPageAssociation(Astro.locals, contentRepository);
 const identity = legalInformation(association);
+const aidForm = await contentRepository.getAidForm();
+const googleDelivery = aidForm?.delivery.provider === 'googleAppsScript';
 ---
 
 <BaseLayout title="Privacy" description={`Informazioni sui dati personali, sui cookie e sui servizi utilizzati dal sito di ${identity.name}.`} {association}>
@@ -13,7 +15,7 @@ const identity = legalInformation(association);
     <header class="page-intro">
       <h1>Privacy</h1>
       <p>Informativa sul trattamento dei dati personali durante la consultazione del sito e il contatto con l’associazione, ai sensi dell’articolo 13 del Regolamento (UE) 2016/679.</p>
-      <p>Ultimo aggiornamento: <time datetime="2026-11-26">26 novembre 2026</time>.</p>
+      <p>Ultimo aggiornamento: <time datetime="2026-12-03">3 dicembre 2026</time>.</p>
     </header>
 
     <div class="detail__body">
@@ -23,7 +25,7 @@ const identity = legalInformation(association);
       <p>Per informazioni sulla privacy e per esercitare i tuoi diritti puoi scrivere a <a href={identity.emailHref}>{identity.email}</a>.</p>
 
       <h2>Dati di navigazione e sicurezza</h2>
-      <p>Il sito è statico: le pagine vengono generate prima della visita. Non sono presenti account per i visitatori, moduli di invio dati, sistemi pubblicitari o strumenti di analisi del comportamento.</p>
+      <p>Il sito è statico: le pagine vengono generate prima della visita. Non sono presenti account per i visitatori, sistemi pubblicitari o strumenti di analisi del comportamento.</p>
       <p>L’hosting è fornito da GitHub Pages. Quando visiti il sito, GitHub registra l’indirizzo IP per finalità di sicurezza, anche se non possiedi un account GitHub. I dati tecnici possono comprendere le informazioni trasmesse dal browser necessarie a consegnare le pagine e proteggere il servizio.</p>
       <p>La finalità è consentire la consultazione e tutelare il funzionamento del sito; la base giuridica, per i trattamenti di competenza dell’associazione, è il legittimo interesse alla comunicazione delle proprie attività e alla sicurezza del servizio, ai sensi dell’articolo 6, paragrafo 1, lettera f) del GDPR.</p>
       <p>Per i trattamenti svolti da GitHub, i relativi tempi di conservazione e le informazioni sui trasferimenti internazionali, consulta la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Privacy Statement di GitHub</a> e la <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">descrizione dei dati raccolti da GitHub Pages</a>.</p>
@@ -35,6 +37,22 @@ const identity = legalInformation(association);
 
       <h2>Chi può trattare i dati</h2>
       <p>I dati delle richieste sono accessibili alle persone autorizzate dall’associazione e ai fornitori dei servizi tecnici e di posta coinvolti nella loro gestione, nei rispettivi ruoli previsti dalla normativa. Possono essere comunicati alle autorità quando richiesto dalla legge. I messaggi ricevuti non sono pubblicati sul sito.</p>
+
+      <h2 id="modulo-aiuto">Modulo «Dona o chiedi un aiuto»</h2>
+      <p>Quando il modulo è attivo, puoi segnalare un bene da donare o di cui hai bisogno, oppure chiedere un primo contatto per il sostegno del Banco Alimentare. I campi cambiano in base alla scelta; quelli nascosti non sono inviati. I dati richiesti servono a comprendere la segnalazione, ricontattarti e valutarla. La compilazione è facoltativa; i campi obbligatori sono indicati nel modulo. Senza le informazioni e il recapito necessari non possiamo gestire la richiesta.</p>
+      {googleDelivery ? (
+        <>
+          <p>Alla pressione del pulsante di invio, il browser trasmette i campi compilati tramite connessione HTTPS alla web app Google Apps Script configurata dall’associazione per gestire le segnalazioni. Le segnalazioni non sono salvate in Sanity e non sono pubblicate sul sito.</p>
+          <p>Il sito non incorpora script o widget di Google durante la compilazione. Consulta l’<a href="https://policies.google.com/privacy">informativa di Google</a> per i trattamenti svolti dal servizio esterno.</p>
+        </>
+      ) : (
+        <>
+          <p>Alla pressione del pulsante di invio, il browser trasmette i campi compilati a FormSubmit tramite connessione HTTPS. Il servizio inoltra la segnalazione alla casella email configurata dall’associazione e dichiara di conservarne una copia per 30 giorni. Le segnalazioni non sono salvate in Sanity e non sono pubblicate sul sito.</p>
+          <p>FormSubmit può richiedere una verifica Google reCAPTCHA sulle proprie pagine. Il sito non incorpora script o widget di questi servizi durante la compilazione. Consulta l’<a href="https://formsubmit.co/privacy.pdf">informativa di FormSubmit</a> e l’<a href="https://policies.google.com/privacy">informativa di Google</a> per i trattamenti svolti dai servizi esterni.</p>
+        </>
+      )}
+      <p>Per la gestione da parte dell’associazione valgono le finalità, le basi giuridiche, i criteri di conservazione e i diritti descritti in questa informativa per le richieste di contatto. Non inserire diagnosi, referti, documenti personali o informazioni sulla salute. Per concordare un contatto diverso dal modulo usa i recapiti dell’associazione.</p>
+      <p>Il collegamento WhatsApp apre il servizio esterno soltanto quando lo selezioni; non incorpora widget e non trasferisce automaticamente i dati compilati nel modulo. Se scegli di scrivere su WhatsApp, si applica anche l’<a href="https://www.whatsapp.com/legal/privacy-policy-eea">informativa di WhatsApp</a>.</p>
 
       <h2>Cookie, font e contenuti esterni</h2>
       <p>Il sito non imposta cookie, non usa la memoria del browser per tracciare le visite e non effettua profilazione o decisioni automatizzate. Non è quindi presente un banner di consenso.</p>

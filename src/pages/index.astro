@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import HomeSections from '@/components/HomeSections.astro';
+import HomeAidSection from '@/components/HomeAidSection.astro';
 import ContentImage from '@/components/ContentImage.astro';
 import HomeHeroIntro from '@/components/HomeHeroIntro.astro';
 import { contentRepository } from '@/content';
@@ -9,13 +10,14 @@ import { SITE_NAME } from '@/config/site';
 import { sitePath } from '@/utils/sitePath';
 import { getPageAssociation } from '@/utils/association';
 
-const [homeSections, notices, initiatives, articles, events, association] = await Promise.all([
+const [homeSections, notices, initiatives, articles, events, association, aidForm] = await Promise.all([
   contentRepository.listHomeSections(),
   contentRepository.listHomeNotices(),
   contentRepository.listInitiatives(),
   contentRepository.listArticles(),
   contentRepository.listEvents(),
   getPageAssociation(Astro.locals, contentRepository),
+  contentRepository.getAidForm(),
 ]);
 
 const featuredEvent = getNextEvent(events);
@@ -41,6 +43,7 @@ const featuredEvent = getNextEvent(events);
       </div>
     </section>
 
+    <HomeAidSection settings={aidForm} contacts={association?.contacts} />
     <HomeSections {homeSections} {notices} {initiatives} {articles} {featuredEvent} />
   </main>
 </BaseLayout>

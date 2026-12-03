@@ -1,0 +1,50 @@
+---
+import type { AidFormField } from '@/content/types';
+
+interface Props {
+  field: AidFormField;
+  sectionId: string;
+  sectionTitle: string;
+}
+
+const { field, sectionId, sectionTitle } = Astro.props;
+const id = `aid-${sectionId}-${field.id}`;
+const helpId = field.help ? `${id}-help` : undefined;
+// Prefisso fisso e sezione impediscono comandi FormSubmit e collisioni tra gruppi radio.
+const name = `Campo: ${sectionTitle} · ${field.label}`;
+---
+
+<div class="aid-form__field">
+  {field.kind === 'radio' ? (
+    <fieldset class="aid-form__choices" aria-describedby={helpId}>
+      <legend>{field.label}{field.required && <span aria-hidden="true"> *</span>}</legend>
+      <div class="aid-form__choice-list">
+        {field.options.map((option, index) => (
+          <label class="aid-form__choice" for={`${id}-${index}`}>
+            <input id={`${id}-${index}`} type="radio" name={name} value={option} required={field.required} />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+      {field.help && <p class="aid-form__help" id={helpId}>{field.help}</p>}
+    </fieldset>
+  ) : (
+    <div class="aid-form__control">
+      <label for={id}>{field.label}{field.required && <span aria-hidden="true"> *</span>}</label>
+      {field.kind === 'textarea' ? (
+        <textarea id={id} name={name} rows={5} maxlength={1500} required={field.required} aria-describedby={helpId} />
+      ) : field.kind === 'select' ? (
+        <div class="aid-form__select">
+          <select id={id} name={name} required={field.required} aria-describedby={helpId}>
+            <option value="">Scegli un’opzione</option>
+            {field.options.map((option) => <option value={option}>{option}</option>)}
+          </select>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+        </div>
+      ) : (
+        <input id={id} name={name} type={field.kind} maxlength={field.kind === 'email' ? 254 : 200} required={field.required} autocomplete={field.kind === 'email' || field.kind === 'tel' ? field.kind : undefined} aria-describedby={helpId} />
+      )}
+      {field.help && <p class="aid-form__help" id={helpId}>{field.help}</p>}
+    </div>
+  )}
+</div>

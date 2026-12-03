@@ -1,0 +1,39 @@
+---
+import type { AidFormSettings, ContactInfo } from '@/content/types';
+import { sitePath } from '@/utils/sitePath';
+import { whatsappHrefOrUndefined } from '@/utils/whatsapp';
+
+interface Props {
+  settings: AidFormSettings | null;
+  contacts?: ContactInfo;
+}
+
+const { settings, contacts } = Astro.props;
+const whatsappHref = whatsappHrefOrUndefined(contacts?.phone);
+const formPath = sitePath('/dona-o-chiedi/');
+---
+
+{settings && (
+  <section class="container home-aid" aria-labelledby="aiuto-home" id="dona-o-chiedi">
+    <header class="home-aid__heading">
+      <p class="eyebrow">Un aiuto concreto</p>
+      <h2 id="aiuto-home">{settings.title}</h2>
+      <p>{settings.introduction}</p>
+    </header>
+    <ul class="home-aid__choices">
+      {settings.sections.map((section) => (
+        <li>
+          <a class="home-aid__choice" href={`${formPath}?sezione=${encodeURIComponent(section.id)}#modulo-aiuto`}>
+            <h3>{section.title}</h3>
+            {section.description && <p>{section.description}</p>}
+            <span class="home-aid__action">Compila il modulo</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="home-aid__footer">
+      <p>Un primo contatto con i volontari dell’associazione.</p>
+      {whatsappHref && <a href={whatsappHref}>Preferisci WhatsApp? Scrivici al {contacts?.phone}</a>}
+    </div>
+  </section>
+)}

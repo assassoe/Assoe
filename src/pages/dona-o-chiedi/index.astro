@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AidFormContent from '@/components/AidFormContent.astro';
+import { contentRepository } from '@/content';
+import { getPageAssociation } from '@/utils/association';
+
+const [association, settings] = await Promise.all([
+  getPageAssociation(Astro.locals, contentRepository),
+  contentRepository.getAidForm(),
+]);
+---
+
+<BaseLayout title={settings?.title ?? 'Dona o chiedi un aiuto'} description="Segnala un bene da donare, chiedi ciò che ti serve o un primo contatto per il sostegno alimentare." {association}>
+  <AidFormContent settings={settings} contacts={association?.contacts} />
+</BaseLayout>

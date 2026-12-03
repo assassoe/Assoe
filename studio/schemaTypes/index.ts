@@ -1,5 +1,6 @@
 import type { SchemaTypeDefinition } from 'sanity';
 import { article } from './article';
+import { aidForm, aidFormField } from './aidForm';
 import { event } from './event';
 import { homeSettings } from './homeSettings';
 import { person } from './person';
@@ -14,6 +15,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   siteContacts,
   siteSettings,
   homeSettings,
+  aidForm,
+  aidFormField,
   ...initiativeSpecialSectionTypes,
   initiative,
   article,
