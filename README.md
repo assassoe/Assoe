@@ -140,9 +140,9 @@ Il sito non introduce cookie, tracker, embed o font remoti. Prima della pubblica
 
 Il modulo `/dona-o-chiedi/` si configura nello Studio alla voce **Dona o chiedi · modulo**: attivazione, destinatario, testi, sezioni e relativi campi ordinabili. Quando è pubblicato e attivo compare anche in homepage; altrimenti la pagina rimanda ai contatti. WhatsApp usa il telefono dell’associazione, se valido. Le modifiche richiedono una nuova build del sito.
 
-L’invio usa inizialmente **FormSubmit**: le segnalazioni arrivano via email e non sono salvate in Sanity. Confermare la casella destinataria tramite l’email del servizio alla prima attivazione e quando cambia; l’indirizzo è pubblico nel codice HTML. Il modulo non accetta allegati e richiede JavaScript; restano disponibili i contatti alternativi.
+L’invio usa **FormSubmit**: le segnalazioni arrivano via email e non sono salvate in Sanity. Confermare la casella destinataria tramite l’email del servizio alla prima attivazione e quando cambia; l’indirizzo è pubblico nel codice HTML. Il modulo non accetta allegati e richiede JavaScript; restano disponibili i contatti alternativi.
 
-È predisposto anche il trasporto **Google Apps Script**, indipendente da sezioni e campi. Prima di selezionarlo occorre implementare, distribuire e collaudare un ricevitore compatibile con il [contratto di invio](src/utils/aidFormDelivery.ts), poi configurare l’URL pubblico `/exec` e verificare l’informativa privacy. Il ricevitore Google non è incluso né attivo nel progetto.
+
 
 ## Diritti e licenze
 

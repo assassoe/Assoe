@@ -1,7 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { AID_FIELD_TYPES, INITIAL_AID_FORM, aidFormError } from '../../shared/aidForm';
 import { AidFormInput } from './AidFormInput';
-import { appsScriptUrlOrUndefined } from '../../shared/aidFormDelivery';
 
 export const aidFormField = defineType({
   name: 'aidFormField', title: 'Campo', type: 'object', initialValue: { kind: 'text', required: false },
@@ -35,23 +34,6 @@ export const aidForm = defineType({
     defineField({ name: 'title', title: 'Titolo della pagina', type: 'string', validation: (rule) => rule.max(100) }),
     defineField({ name: 'introduction', title: 'Testo introduttivo', type: 'text', rows: 4, validation: (rule) => rule.max(1500) }),
     defineField({ name: 'recipientEmail', title: 'Email che riceve le segnalazioni', type: 'string', description: 'Usa una casella dell’associazione. FormSubmit richiede la conferma via email alla prima attivazione e quando cambi destinatario. Questo indirizzo è pubblico nel codice del modulo: non inserire credenziali o dati riservati.' }),
-    defineField({
-      name: 'delivery', title: 'Servizio di invio', type: 'object',
-      description: 'FormSubmit è il servizio iniziale. Il passaggio a Google richiede una web app Apps Script già distribuita e collaudata per questo modulo. Cambiare servizio non modifica sezioni e campi.',
-      fields: [
-        defineField({
-          name: 'provider', title: 'Servizio', type: 'string', initialValue: 'formsubmit',
-          options: { list: [{ title: 'FormSubmit', value: 'formsubmit' }, { title: 'Google Apps Script', value: 'googleAppsScript' }] },
-        }),
-        defineField({
-          name: 'appsScriptUrl', title: 'URL della web app Google Apps Script', type: 'url',
-          description: 'URL pubblico HTTPS terminante con /exec. Lo script deve usare il contratto assoe-aid-v1 e leggere il destinatario dalla configurazione pubblicata in Sanity; non inserire token o credenziali.',
-          hidden: ({ parent }) => parent?.provider !== 'googleAppsScript',
-          validation: (rule) => rule.custom((value) => !value || appsScriptUrlOrUndefined(value)
-            ? true : 'Usa l’URL pubblico di script.google.com/macros/s/…/exec, senza parametri.'),
-        }),
-      ],
-    }),
     defineField({ name: 'submitLabel', title: 'Testo del pulsante di invio', type: 'string', validation: (rule) => rule.max(60) }),
     defineField({
       name: 'sections', title: 'Sezioni del modulo', type: 'array',

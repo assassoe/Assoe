@@ -4,7 +4,6 @@ import { INITIAL_AID_FORM } from '../../shared/aidForm.ts';
 export function legacyAidForm() {
   const base = structuredClone(INITIAL_AID_FORM);
   delete base.sections;
-  delete base.delivery;
   return structuredClone({
     ...base, _id: 'drafts.aidForm', _type: 'aidForm', recipientEmail: 'segreteria@example.org',
     requestLabels: { donation: 'Offro beni (manuale)', need: 'Cerco un bene', food: 'Aiuto alimentare' },

@@ -6,8 +6,6 @@ import { legalInformation } from '@/utils/legalInformation';
 
 const association = await getPageAssociation(Astro.locals, contentRepository);
 const identity = legalInformation(association);
-const aidForm = await contentRepository.getAidForm();
-const googleDelivery = aidForm?.delivery.provider === 'googleAppsScript';
 ---
 
 <BaseLayout title="Privacy" description={`Informazioni sui dati personali, sui cookie e sui servizi utilizzati dal sito di ${identity.name}.`} {association}>
@@ -40,17 +38,8 @@ const googleDelivery = aidForm?.delivery.provider === 'googleAppsScript';
 
       <h2 id="modulo-aiuto">Modulo «Dona o chiedi un aiuto»</h2>
       <p>Quando il modulo è attivo, puoi segnalare un bene da donare o di cui hai bisogno, oppure chiedere un primo contatto per il sostegno del Banco Alimentare. I campi cambiano in base alla scelta; quelli nascosti non sono inviati. I dati richiesti servono a comprendere la segnalazione, ricontattarti e valutarla. La compilazione è facoltativa; i campi obbligatori sono indicati nel modulo. Senza le informazioni e il recapito necessari non possiamo gestire la richiesta.</p>
-      {googleDelivery ? (
-        <>
-          <p>Alla pressione del pulsante di invio, il browser trasmette i campi compilati tramite connessione HTTPS alla web app Google Apps Script configurata dall’associazione per gestire le segnalazioni. Le segnalazioni non sono salvate in Sanity e non sono pubblicate sul sito.</p>
-          <p>Il sito non incorpora script o widget di Google durante la compilazione. Consulta l’<a href="https://policies.google.com/privacy">informativa di Google</a> per i trattamenti svolti dal servizio esterno.</p>
-        </>
-      ) : (
-        <>
-          <p>Alla pressione del pulsante di invio, il browser trasmette i campi compilati a FormSubmit tramite connessione HTTPS. Il servizio inoltra la segnalazione alla casella email configurata dall’associazione e dichiara di conservarne una copia per 30 giorni. Le segnalazioni non sono salvate in Sanity e non sono pubblicate sul sito.</p>
-          <p>FormSubmit può richiedere una verifica Google reCAPTCHA sulle proprie pagine. Il sito non incorpora script o widget di questi servizi durante la compilazione. Consulta l’<a href="https://formsubmit.co/privacy.pdf">informativa di FormSubmit</a> e l’<a href="https://policies.google.com/privacy">informativa di Google</a> per i trattamenti svolti dai servizi esterni.</p>
-        </>
-      )}
+      <p>Alla pressione del pulsante di invio, il browser trasmette i campi compilati a FormSubmit tramite connessione HTTPS. Il servizio inoltra la segnalazione alla casella email configurata dall’associazione e dichiara di conservarne una copia per 30 giorni. Le segnalazioni non sono salvate in Sanity e non sono pubblicate sul sito.</p>
+      <p>FormSubmit può richiedere una verifica Google reCAPTCHA sulle proprie pagine. Il sito non incorpora script o widget di questi servizi durante la compilazione. Consulta l’<a href="https://formsubmit.co/privacy.pdf">informativa di FormSubmit</a> e l’<a href="https://policies.google.com/privacy">informativa di Google</a> per i trattamenti svolti dai servizi esterni.</p>
       <p>Per la gestione da parte dell’associazione valgono le finalità, le basi giuridiche, i criteri di conservazione e i diritti descritti in questa informativa per le richieste di contatto. Non inserire diagnosi, referti, documenti personali o informazioni sulla salute. Per concordare un contatto diverso dal modulo usa i recapiti dell’associazione.</p>
       <p>Il collegamento WhatsApp apre il servizio esterno soltanto quando lo selezioni; non incorpora widget e non trasferisce automaticamente i dati compilati nel modulo. Se scegli di scrivere su WhatsApp, si applica anche l’<a href="https://www.whatsapp.com/legal/privacy-policy-eea">informativa di WhatsApp</a>.</p>
 

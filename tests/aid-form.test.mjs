@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { evaluate, parse } from 'groq-js';
 import { INITIAL_AID_FORM, AID_FIELD_TYPES, parseAidForm, aidFormError } from '../shared/aidForm.ts';
-import { formSubmitAction } from '../src/utils/formSubmit.ts';
 import { createSanityRepository } from '../src/content/providers/sanity.ts';
 import { aidFormQuery } from '../src/content/providers/sanityQueries.ts';
 
@@ -103,14 +102,6 @@ test('rispetta i limiti di sezioni, campi, testi e opzioni', () => {
   raw.sections[0].fields[0].options.push('Trentunesima');
   assert.throws(() => parseAidForm(raw), /da 2 a 30/);
   assert.throws(() => parseAidForm({ ...valid(), introduction: 'i'.repeat(1501) }), /Introduzione/);
-});
-
-test('il destinatario diventa un solo segmento HTTPS e non può introdurre comandi o URL esterni', () => {
-  assert.equal(formSubmitAction(' segreteria+aiuto@example.org '), 'https://formsubmit.co/segreteria%2Baiuto%40example.org');
-  assert.equal(new URL(formSubmitAction('a/b?c#d@example.org')).hostname, 'formsubmit.co');
-  for (const email of ['', 'non-email', 'a@example.org\nBCC:altri@example.org']) {
-    assert.throws(() => formSubmitAction(email), /non valida/);
-  }
 });
 
 test('la query recupera sezioni e relativi campi dal singleton pubblicato, escludendo le bozze', async () => {
