@@ -1,22 +1,23 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { sitePath } from '@/utils/sitePath';
-
-const homePath = sitePath('/');
 ---
 
 <BaseLayout title="Segnalazione inviata" description="La segnalazione è stata inviata all’associazione." noindex>
   <main id="contenuto" class="container detail">
     <header class="page-intro">
-      <p class="eyebrow">Grazie per averci scritto</p>
       <h1>Segnalazione inviata</h1>
-      <p>I volontari potranno ricontattarti al recapito che hai indicato per approfondire la richiesta. L’invio non garantisce la disponibilità o l’accettazione dei beni, né l’accesso al sostegno alimentare.</p>
+      <p>Grazie per averci scritto. Se avremo bisogno di altre informazioni, ti contatteremo al recapito che hai indicato.</p>
     </header>
-    <p>Tra 5 secondi tornerai automaticamente alla home.</p>
-    <a class="button" href={homePath}>Torna alla home</a>
+    <a class="button return-home" href={sitePath('/')}>Torna alla homepage</a>
     <p>Per chiarimenti puoi <a href={sitePath('/chi-siamo/#contatti')}>contattare l’associazione</a>.</p>
   </main>
-  <script is:inline define:vars={{ homePath }}>
-    window.setTimeout(() => window.location.replace(homePath), 5000);
-  </script>
 </BaseLayout>
+
+<style>
+  .return-home {
+    min-height: 3.75rem;
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+  }
+</style>
