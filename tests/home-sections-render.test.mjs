@@ -26,6 +26,7 @@ test('la homepage genera le sezioni nell’ordine editoriale conservando contenu
   const reversed = defaults.toReversed();
   const content = {
     homeSections: defaults,
+    aidForm: parseAidForm({ ...INITIAL_AID_FORM, enabled: true, recipientEmail: 'modulo@example.org' }),
     notices: [{ id: 'notice', title: 'Avviso visibile', text: 'Testo dell’avviso' }],
     initiatives: ['social', 'volunteering'].flatMap((area) => [1, 2, 3].map((index) => ({
       id: `${area}-${index}`, slug: `${area}-${index}`, name: `${area} ${index}`, area,
@@ -103,7 +104,16 @@ import HomeAidSection from '../components/HomeAidSection.astro';
   fs.writeFileSync(path.join(fixture, 'src/pages/home-aiuto-personalizzato.astro'), `---
 import HomeAidSection from '../components/HomeAidSection.astro';
 ---
-<HomeAidSection settings={${JSON.stringify(customAid)}} contacts={{ phone: 'non-valido' }} />`);
+<HomeAidSection settings={${JSON.stringify(customAid)}} />`);
+  const manyAid = { ...content.aidForm, sections: [customAid.sections[0], ...content.aidForm.sections].toReversed() };
+  fs.writeFileSync(path.join(fixture, 'src/pages/home-aiuto-multipli.astro'), `---
+import HomeSections from '../components/HomeSections.astro';
+---
+<main><HomeSections {...${JSON.stringify({ ...content, aidForm: manyAid, homeSections: reversed })}} /></main>`);
+  fs.writeFileSync(path.join(fixture, 'src/pages/modulo-multiplo.astro'), `---
+import AidFormContent from '../components/AidFormContent.astro';
+---
+<AidFormContent settings={${JSON.stringify(manyAid)}} />`);
   fs.cpSync(path.join(project, 'src/pages/.well-known'), path.join(fixture, 'src/pages/.well-known'), { recursive: true });
   fs.copyFileSync(path.join(project, 'src/pages/humans.txt.ts'), path.join(fixture, 'src/pages/humans.txt.ts'));
   fs.copyFileSync(path.join(project, 'src/pages/404.astro'), path.join(fixture, 'src/pages/404.astro'));
@@ -141,7 +151,7 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   const document = (name) => new JSDOM(fs.readFileSync(path.join(fixture, 'dist', ...(name === 'index' ? ['index.html'] : [name, 'index.html'])), 'utf8')).window.document;
   const sectionIds = (doc) => [...doc.querySelectorAll('main > section')]
     .map((section) => section.getAttribute('aria-labelledby') ?? section.className);
-  const expected = ['avvisi-home', 'eventi-home', 'iniziative-social', 'iniziative-volunteering', 'articoli-home', 'cinque-per-mille-home'];
+  const expected = ['aiuto-home', 'avvisi-home', 'eventi-home', 'iniziative-social', 'iniziative-volunteering', 'articoli-home', 'cinque-per-mille-home'];
   assert.deepEqual(sectionIds(document('default')), ['hero', ...expected]);
   const historical = document('historical');
   assert.equal(historical.querySelector('[aria-labelledby="articoli-home"] time'), null);
@@ -162,13 +172,20 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.ok(homeAid);
   assert.equal(home.querySelector('.hero + .home-aid'), homeAid);
   assert.deepEqual([...homeAid.querySelectorAll('.home-aid__choice')].map((link) => link.getAttribute('href')), INITIAL_AID_FORM.sections.map(({ _key }) => `/Assoe/dona-o-chiedi/?sezione=${_key}#modulo-aiuto`));
-  assert.ok(homeAid.querySelector('a[href="https://wa.me/393331234567"]'));
+  assert.equal(homeAid.querySelector('a[href^="https://wa.me/"]'), null);
+  assert.doesNotMatch(homeAid.textContent, /Preferisci WhatsApp|333 123 4567/);
   assert.equal(document('home-aiuto-sospeso').querySelector('.home-aid'), null);
   const customHomeAid = document('home-aiuto-personalizzato');
   assert.equal(customHomeAid.querySelectorAll('.home-aid__choice').length, 1);
   assert.equal(customHomeAid.querySelector('.home-aid__choice').getAttribute('href'), '/Assoe/dona-o-chiedi/?sezione=sezione-editoriale#modulo-aiuto');
   assert.equal(customHomeAid.querySelector('a[href^="https://wa.me/"]'), null);
   assert.equal(customHomeAid.querySelector('script'), null);
+  const manyHome = document('home-aiuto-multipli');
+  assert.deepEqual(sectionIds(manyHome), expected.toReversed());
+  assert.deepEqual([...manyHome.querySelectorAll('.home-aid__choice h3')].map(({ textContent }) => textContent), manyAid.sections.slice(0, 3).map(({ title }) => title));
+  assert.equal(manyHome.querySelector('.home-aid__footer > a').getAttribute('href'), '/Assoe/dona-o-chiedi/');
+  assert.deepEqual([...document('modulo-multiplo').querySelectorAll('[data-aid-request]')].map(({ value }) => value), manyAid.sections.map(({ id }) => id));
+  assert.equal(manyAid.sections.length, 4);
   assert.equal(home.querySelector('.brand__main').textContent, association.shortName);
   assert.equal(home.querySelector('.brand__sub').textContent, association.subtitle);
   assert.equal(home.querySelector('.brand').getAttribute('aria-label'), `${fullName}, pagina iniziale`);
@@ -208,7 +225,9 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(form.querySelectorAll('[data-aid-request]').length, 3);
   assert.equal(aid.querySelector('.aid-page__whatsapp a').href, 'https://wa.me/393331234567');
-  assert.match(aid.querySelector('.aid-page__phone').textContent, /\+39 333 123 4567/);
+  assert.equal(aid.querySelector('.aid-page__phone'), null);
+  assert.doesNotMatch(aid.querySelector('.aid-page__whatsapp').textContent, /333 123 4567/);
+  assert.doesNotMatch(form.textContent, /comune/i);
   initAidForms(aid);
   const donationChoice = form.querySelector('[data-aid-request][value="donation"]');
   donationChoice.checked = true;
@@ -225,7 +244,7 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   foodChoice.checked = true;
   foodChoice.dispatchEvent(new aid.defaultView.Event('change', { bubbles: true }));
   const foodData = new aid.defaultView.FormData(form);
-  assert.equal(foodData.get('Tipo di richiesta'), 'Vorrei aiuto dal Banco Alimentare');
+  assert.equal(foodData.get('Tipo di richiesta'), 'Sostegno alimentare');
   assert.equal(foodData.has('Campo: Ho qualcosa da donare · Cosa vorresti donare?'), false);
   assert.equal(foodData.has('Campo: Ho bisogno di qualcosa · Di cosa hai bisogno?'), false);
   assert.equal(form.querySelector('[data-section-id="food"]').hidden, false);

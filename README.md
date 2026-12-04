@@ -138,7 +138,7 @@ Il sito non introduce cookie, tracker, embed o font remoti. Prima della pubblica
 
 ## Modulo «Dona o chiedi»
 
-Il modulo `/dona-o-chiedi/` si configura nello Studio alla voce **Dona o chiedi · modulo**: attivazione, destinatario, testi, sezioni e relativi campi ordinabili. Quando è pubblicato e attivo compare anche in homepage; altrimenti la pagina rimanda ai contatti. WhatsApp usa il telefono dell’associazione, se valido. Le modifiche richiedono una nuova build del sito.
+Il modulo `/dona-o-chiedi/` si configura nello Studio alla voce **Dona o chiedi · modulo**: attivazione, destinatario, testi, sezioni e relativi campi ordinabili. Quando è pubblicato e attivo, la homepage mostra le prime tre sezioni nell’ordine del modulo e un link alla pagina completa. La posizione di «Dona o chiedi» si sceglie in **Homepage → Ordine delle sezioni**. Altrimenti la pagina rimanda ai contatti. WhatsApp usa il telefono dell’associazione, se valido. Le modifiche richiedono una nuova build del sito.
 
 L’invio usa **FormSubmit**: le segnalazioni arrivano via email e non sono salvate in Sanity. Confermare la casella destinataria tramite l’email del servizio alla prima attivazione e quando cambia; l’indirizzo è pubblico nel codice HTML. Il modulo non accetta allegati e richiede JavaScript; restano disponibili i contatti alternativi.
 

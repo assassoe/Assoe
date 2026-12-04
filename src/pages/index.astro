@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import HomeSections from '@/components/HomeSections.astro';
-import HomeAidSection from '@/components/HomeAidSection.astro';
 import ContentImage from '@/components/ContentImage.astro';
 import HomeHeroIntro from '@/components/HomeHeroIntro.astro';
 import { contentRepository } from '@/content';
@@ -43,7 +42,6 @@ const featuredEvent = getNextEvent(events);
       </div>
     </section>
 
-    <HomeAidSection settings={aidForm} contacts={association?.contacts} />
-    <HomeSections {homeSections} {notices} {initiatives} {articles} {featuredEvent} />
+    <HomeSections {homeSections} {notices} {initiatives} {articles} {featuredEvent} {aidForm} />
   </main>
 </BaseLayout>
