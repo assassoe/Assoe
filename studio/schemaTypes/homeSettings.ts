@@ -17,7 +17,7 @@ export const homeSettings = defineType({
       name: 'sectionOrder',
       title: 'Ordine delle sezioni',
       group: 'sections',
-      description: 'Trascina le sezioni per scegliere in quale ordine mostrarle nella homepage. La presentazione iniziale resta in alto. Avvisi e prossimo appuntamento compaiono solo quando hanno contenuti visibili. Pubblica e ricostruisci il sito per applicare l’ordine.',
+      description: 'Trascina le sezioni per scegliere in quale ordine mostrarle nella homepage, compresa Dona o chiedi. La presentazione iniziale resta in alto. Avvisi e prossimo appuntamento compaiono solo quando hanno contenuti visibili; Dona o chiedi quando il modulo è attivo. Pubblica e ricostruisci il sito per applicare l’ordine.',
       type: 'array',
       components: { input: HomeSectionOrderInput },
       initialValue: HOME_SECTIONS.map(({ value }) => ({ _type: 'homeSection', section: value })),

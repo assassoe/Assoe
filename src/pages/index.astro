@@ -9,13 +9,14 @@ import { SITE_NAME } from '@/config/site';
 import { sitePath } from '@/utils/sitePath';
 import { getPageAssociation } from '@/utils/association';
 
-const [homeSections, notices, initiatives, articles, events, association] = await Promise.all([
+const [homeSections, notices, initiatives, articles, events, association, aidForm] = await Promise.all([
   contentRepository.listHomeSections(),
   contentRepository.listHomeNotices(),
   contentRepository.listInitiatives(),
   contentRepository.listArticles(),
   contentRepository.listEvents(),
   getPageAssociation(Astro.locals, contentRepository),
+  contentRepository.getAidForm(),
 ]);
 
 const featuredEvent = getNextEvent(events);
@@ -41,6 +42,6 @@ const featuredEvent = getNextEvent(events);
       </div>
     </section>
 
-    <HomeSections {homeSections} {notices} {initiatives} {articles} {featuredEvent} />
+    <HomeSections {homeSections} {notices} {initiatives} {articles} {featuredEvent} {aidForm} />
   </main>
 </BaseLayout>

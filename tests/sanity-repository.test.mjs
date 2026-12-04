@@ -41,9 +41,9 @@ test('le sezioni della homepage seguono l’ordine pubblicato e completano i dat
   const { repository } = setup({
     [queries.homeSectionOrderQuery]: [{ section: 'articles' }, { section: 'notices' }, { section: 'articles' }, null],
   });
-  assert.deepEqual(await repository.listHomeSections(), ['articles', 'notices', 'event', 'social', 'volunteering', 'support']);
+  assert.deepEqual(await repository.listHomeSections(), ['articles', 'notices', 'aid', 'event', 'social', 'volunteering', 'support']);
   const missing = setup({ [queries.homeSectionOrderQuery]: null });
-  assert.deepEqual(await missing.repository.listHomeSections(), ['notices', 'event', 'social', 'volunteering', 'articles', 'support']);
+  assert.deepEqual(await missing.repository.listHomeSections(), ['aid', 'notices', 'event', 'social', 'volunteering', 'articles', 'support']);
 });
 
 test('la build condivide l’ordine delle sezioni mentre lo sviluppo legge ogni aggiornamento', async () => {

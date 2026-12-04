@@ -168,6 +168,16 @@ export const homeNoticesQuery = `*[_type == "homeSettings"][0].notices[] {
   expiresOn
 }`;
 
+export const aidFormQuery = `*[_type == "aidForm" && _id == "aidForm"][0] {
+  enabled, title, introduction, recipientEmail, submitLabel,
+  sections[] {
+    _key, title, description,
+    fields[] { _key, label, kind, required, help, options }
+  },
+  requestLabels { donation, need, food },
+  fields[] { _key, _type, label, kind, required, help, options, showFor }
+}`;
+
 export const associationQuery = `*[_type == "siteSettings" && (defined(associationShortName) || defined(associationName))][0] {
   associationName,
   associationShortName,

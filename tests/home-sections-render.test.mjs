@@ -8,6 +8,8 @@ import { build } from 'astro';
 import { JSDOM } from 'jsdom';
 import { resolveHomeSectionOrder } from '../shared/homeSections.ts';
 import { toAssociationInfo } from '../src/content/providers/sanityMappers.ts';
+import { INITIAL_AID_FORM, AID_FIELD_TYPES, parseAidForm } from '../shared/aidForm.ts';
+import { initAidForms } from '../src/scripts/aidForm.ts';
 
 test('la homepage genera le sezioni nell’ordine editoriale conservando contenuti e visibilità', async (t) => {
   const project = fileURLToPath(new URL('../', import.meta.url));
@@ -24,6 +26,7 @@ test('la homepage genera le sezioni nell’ordine editoriale conservando contenu
   const reversed = defaults.toReversed();
   const content = {
     homeSections: defaults,
+    aidForm: parseAidForm({ ...INITIAL_AID_FORM, enabled: true, recipientEmail: 'modulo@example.org' }),
     notices: [{ id: 'notice', title: 'Avviso visibile', text: 'Testo dell’avviso' }],
     initiatives: ['social', 'volunteering'].flatMap((area) => [1, 2, 3].map((index) => ({
       id: `${area}-${index}`, slug: `${area}-${index}`, name: `${area} ${index}`, area,
@@ -67,9 +70,10 @@ const association = ${JSON.stringify(association)};
   const association = toAssociationInfo({
     associationName: 'Vecchio nome', associationShortName: 'Nome dal CMS', associationSubtitle: 'Seconda parte ODV',
     aboutText: 'Il nostro impegno.', taxCode: '01234567890', registryInfo: 'RUNTS n. 12345',
-    contacts: { email: 'contatti-cms@example.org', address: 'Via del CMS 42', postalCode: '00100', city: 'Roma', province: 'RM' },
+    contacts: { email: 'contatti-cms@example.org', phone: '+39 333 123 4567', address: 'Via del CMS 42', postalCode: '00100', city: 'Roma', province: 'RM' },
   });
   fs.writeFileSync(path.join(fixture, 'src/content/index.ts'), `export const contentRepository = {
+    getAidForm: async () => (${JSON.stringify(parseAidForm({ ...INITIAL_AID_FORM, enabled: true, recipientEmail: 'modulo@example.org' }))}),
     getAssociationInfo: async () => (${JSON.stringify(association)}), listPeople: async () => [],
     listHomeSections: async () => ${JSON.stringify(defaults)}, listHomeNotices: async () => [],
     listInitiatives: async () => [], listArticles: async () => [], listEvents: async () => [],
@@ -77,6 +81,39 @@ const association = ${JSON.stringify(association)};
   fs.copyFileSync(path.join(project, 'src/pages/chi-siamo.astro'), path.join(fixture, 'src/pages/chi-siamo.astro'));
   fs.copyFileSync(path.join(project, 'src/pages/index.astro'), path.join(fixture, 'src/pages/index.astro'));
   fs.cpSync(path.join(project, 'src/pages/privacy'), path.join(fixture, 'src/pages/privacy'), { recursive: true });
+  fs.cpSync(path.join(project, 'src/pages/dona-o-chiedi'), path.join(fixture, 'src/pages/dona-o-chiedi'), { recursive: true });
+  fs.writeFileSync(path.join(fixture, 'src/pages/modulo-sospeso.astro'), `---
+import AidFormContent from '../components/AidFormContent.astro';
+---
+<AidFormContent settings={null} />`);
+  const customAid = parseAidForm({ ...INITIAL_AID_FORM, enabled: true, recipientEmail: 'modulo@example.org', sections: [{
+    _key: 'sezione-editoriale', title: 'Una sezione nuova <script>testo</script>',
+    fields: AID_FIELD_TYPES.map(({ value }, index) => ({
+      _key: `campo-${index}`, label: index === 0 ? '_cc' : `Campo ${index}`, kind: value,
+      options: ['Prima scelta', '<img src=x onerror=alert(1)>'],
+    })),
+  }] });
+  fs.writeFileSync(path.join(fixture, 'src/pages/modulo-personalizzato.astro'), `---
+import AidForm from '../components/AidForm.astro';
+---
+<AidForm settings={${JSON.stringify(customAid)}} />`);
+  fs.writeFileSync(path.join(fixture, 'src/pages/home-aiuto-sospeso.astro'), `---
+import HomeAidSection from '../components/HomeAidSection.astro';
+---
+<HomeAidSection settings={null} />`);
+  fs.writeFileSync(path.join(fixture, 'src/pages/home-aiuto-personalizzato.astro'), `---
+import HomeAidSection from '../components/HomeAidSection.astro';
+---
+<HomeAidSection settings={${JSON.stringify(customAid)}} />`);
+  const manyAid = { ...content.aidForm, sections: [customAid.sections[0], ...content.aidForm.sections].toReversed() };
+  fs.writeFileSync(path.join(fixture, 'src/pages/home-aiuto-multipli.astro'), `---
+import HomeSections from '../components/HomeSections.astro';
+---
+<main><HomeSections {...${JSON.stringify({ ...content, aidForm: manyAid, homeSections: reversed })}} /></main>`);
+  fs.writeFileSync(path.join(fixture, 'src/pages/modulo-multiplo.astro'), `---
+import AidFormContent from '../components/AidFormContent.astro';
+---
+<AidFormContent settings={${JSON.stringify(manyAid)}} />`);
   fs.cpSync(path.join(project, 'src/pages/.well-known'), path.join(fixture, 'src/pages/.well-known'), { recursive: true });
   fs.copyFileSync(path.join(project, 'src/pages/humans.txt.ts'), path.join(fixture, 'src/pages/humans.txt.ts'));
   fs.copyFileSync(path.join(project, 'src/pages/404.astro'), path.join(fixture, 'src/pages/404.astro'));
@@ -114,7 +151,7 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   const document = (name) => new JSDOM(fs.readFileSync(path.join(fixture, 'dist', ...(name === 'index' ? ['index.html'] : [name, 'index.html'])), 'utf8')).window.document;
   const sectionIds = (doc) => [...doc.querySelectorAll('main > section')]
     .map((section) => section.getAttribute('aria-labelledby') ?? section.className);
-  const expected = ['avvisi-home', 'eventi-home', 'iniziative-social', 'iniziative-volunteering', 'articoli-home', 'cinque-per-mille-home'];
+  const expected = ['aiuto-home', 'avvisi-home', 'eventi-home', 'iniziative-social', 'iniziative-volunteering', 'articoli-home', 'cinque-per-mille-home'];
   assert.deepEqual(sectionIds(document('default')), ['hero', ...expected]);
   const historical = document('historical');
   assert.equal(historical.querySelector('[aria-labelledby="articoli-home"] time'), null);
@@ -131,6 +168,24 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.equal(document('iniziative').querySelector('meta[http-equiv="refresh"]').content, '0;url=/Assoe/');
   const fullName = 'Nome dal CMS Seconda parte ODV';
   const home = document('index');
+  const homeAid = home.querySelector('[aria-labelledby="aiuto-home"]');
+  assert.ok(homeAid);
+  assert.equal(home.querySelector('.hero + .home-aid'), homeAid);
+  assert.deepEqual([...homeAid.querySelectorAll('.home-aid__choice')].map((link) => link.getAttribute('href')), INITIAL_AID_FORM.sections.map(({ _key }) => `/Assoe/dona-o-chiedi/?sezione=${_key}#modulo-aiuto`));
+  assert.equal(homeAid.querySelector('a[href^="https://wa.me/"]'), null);
+  assert.doesNotMatch(homeAid.textContent, /Preferisci WhatsApp|333 123 4567/);
+  assert.equal(document('home-aiuto-sospeso').querySelector('.home-aid'), null);
+  const customHomeAid = document('home-aiuto-personalizzato');
+  assert.equal(customHomeAid.querySelectorAll('.home-aid__choice').length, 1);
+  assert.equal(customHomeAid.querySelector('.home-aid__choice').getAttribute('href'), '/Assoe/dona-o-chiedi/?sezione=sezione-editoriale#modulo-aiuto');
+  assert.equal(customHomeAid.querySelector('a[href^="https://wa.me/"]'), null);
+  assert.equal(customHomeAid.querySelector('script'), null);
+  const manyHome = document('home-aiuto-multipli');
+  assert.deepEqual(sectionIds(manyHome), expected.toReversed());
+  assert.deepEqual([...manyHome.querySelectorAll('.home-aid__choice h3')].map(({ textContent }) => textContent), manyAid.sections.slice(0, 3).map(({ title }) => title));
+  assert.equal(manyHome.querySelector('.home-aid__footer > a').getAttribute('href'), '/Assoe/dona-o-chiedi/');
+  assert.deepEqual([...document('modulo-multiplo').querySelectorAll('[data-aid-request]')].map(({ value }) => value), manyAid.sections.map(({ id }) => id));
+  assert.equal(manyAid.sections.length, 4);
   assert.equal(home.querySelector('.brand__main').textContent, association.shortName);
   assert.equal(home.querySelector('.brand__sub').textContent, association.subtitle);
   assert.equal(home.querySelector('.brand').getAttribute('aria-label'), `${fullName}, pagina iniziale`);
@@ -151,7 +206,57 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.equal(privacy.querySelectorAll('a[href="mailto:contatti-cms@example.org"]').length, 2);
   assert.match(privacy.querySelector('meta[name="description"]').content, /Nome dal CMS Seconda parte ODV/);
   assert.doesNotMatch(privacy.body.textContent, /93038190638|info@assoe\.it|Via Ponti Rossi/);
-  assert.equal(privacy.querySelector('time').getAttribute('datetime'), '2026-11-26');
+  assert.equal(privacy.querySelector('time').getAttribute('datetime'), '2026-12-03');
+  assert.ok(privacy.querySelector('#modulo-aiuto'));
+  assert.match(privacy.body.textContent, /30 giorni/);
+  const aid = document('dona-o-chiedi');
+  const form = aid.querySelector('form');
+  assert.equal(form.action, 'https://formsubmit.co/modulo%40example.org');
+  assert.equal(form.method, 'post');
+  assert.equal(form.querySelector('[name="_next"]').value, 'https://example.org/Assoe/dona-o-chiedi/grazie/');
+  assert.equal(form.querySelector('[name="_captcha"]'), null);
+  assert.ok(form.querySelector('[name="_honey"]'));
+  assert.equal(form.querySelector('[name="_cc"], [type="file"]'), null);
+  assert.equal(aid.querySelector('iframe, script[src^="https:"]'), null);
+  assert.equal(form.querySelector('[type="submit"]').disabled, true);
+  assert.equal(form.checkValidity(), false);
+  assert.deepEqual([...form.querySelectorAll('.aid-form__field legend, .aid-form__control > label')].map((node) => node.textContent.replace(/ \*$/, '')), INITIAL_AID_FORM.sections.flatMap(({ fields }) => fields.map(({ label }) => label)));
+  const ids = [...form.querySelectorAll('[id]')].map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(form.querySelectorAll('[data-aid-request]').length, 3);
+  assert.equal(aid.querySelector('.aid-page__whatsapp a').href, 'https://wa.me/393331234567');
+  assert.equal(aid.querySelector('.aid-page__phone'), null);
+  assert.doesNotMatch(aid.querySelector('.aid-page__whatsapp').textContent, /333 123 4567/);
+  assert.doesNotMatch(form.textContent, /comune/i);
+  initAidForms(aid);
+  const donationChoice = form.querySelector('[data-aid-request][value="donation"]');
+  donationChoice.checked = true;
+  donationChoice.dispatchEvent(new aid.defaultView.Event('change', { bubbles: true }));
+  assert.equal(form.querySelector('[type="submit"]').disabled, false);
+  for (const control of form.querySelectorAll('[data-aid-section]:not([disabled]) textarea, [data-aid-section]:not([disabled]) select, [data-aid-section]:not([disabled]) input, [type="checkbox"]')) {
+    if (control.type === 'checkbox' || control.type === 'radio') control.checked = true;
+    else if (control.tagName === 'SELECT') control.value = control.options[1].value;
+    else control.value = 'Informazione della segnalazione';
+    if (control.getAttribute('aria-describedby')) assert.ok(aid.getElementById(control.getAttribute('aria-describedby')));
+  }
+  assert.equal(form.checkValidity(), true);
+  const foodChoice = form.querySelector('[data-aid-request][value="food"]');
+  foodChoice.checked = true;
+  foodChoice.dispatchEvent(new aid.defaultView.Event('change', { bubbles: true }));
+  const foodData = new aid.defaultView.FormData(form);
+  assert.equal(foodData.get('Tipo di richiesta'), 'Sostegno alimentare');
+  assert.equal(foodData.has('Campo: Ho qualcosa da donare · Cosa vorresti donare?'), false);
+  assert.equal(foodData.has('Campo: Ho bisogno di qualcosa · Di cosa hai bisogno?'), false);
+  assert.equal(form.querySelector('[data-section-id="food"]').hidden, false);
+  assert.match(form.querySelector('[data-section-id="food"] .aid-form__section-description').textContent, /primo contatto/);
+  const customForm = document('modulo-personalizzato').querySelector('form');
+  assert.equal(customForm.querySelector('[data-aid-request]').value, 'sezione-editoriale');
+  assert.equal(customForm.querySelectorAll('.aid-form__field').length, AID_FIELD_TYPES.length);
+  assert.equal(customForm.querySelector('img, iframe, script, [name="_cc"]'), null);
+  assert.match(customForm.textContent, /<img src=x onerror=alert\(1\)>/);
+  assert.equal(document('modulo-sospeso').querySelector('form'), null);
+  assert.ok(document('modulo-sospeso').querySelector('a[href="/Assoe/chi-siamo/#contatti"]'));
+  assert.equal(document('dona-o-chiedi/grazie').querySelector('meta[name="robots"]').content, 'noindex,nofollow');
   const security = fs.readFileSync(path.join(fixture, 'dist/.well-known/security.txt'), 'utf8');
   assert.match(security, /^Contact: mailto:contatti-cms@example.org\nExpires: /);
   assert.ok(new Date(security.match(/^Expires: (.+)$/m)[1]).getTime() > Date.now());

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { sitePath } from '@/utils/sitePath';
+---
+
+<BaseLayout title="Segnalazione inviata" description="La segnalazione è stata inviata all’associazione." noindex>
+  <main id="contenuto" class="container detail">
+    <header class="page-intro">
+      <p class="eyebrow">Grazie per averci scritto</p>
+      <h1>Segnalazione inviata</h1>
+      <p>I volontari potranno ricontattarti al recapito che hai indicato per approfondire la richiesta. L’invio non garantisce la disponibilità o l’accettazione dei beni, né l’accesso al sostegno alimentare.</p>
+    </header>
+    <a class="button" href={sitePath('/')}>Torna alla home</a>
+    <p>Per chiarimenti puoi <a href={sitePath('/chi-siamo/#contatti')}>contattare l’associazione</a>.</p>
+  </main>
+</BaseLayout>

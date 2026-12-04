@@ -1,5 +1,6 @@
 /** Sezioni riordinabili sotto la presentazione iniziale della homepage. */
 export const HOME_SECTIONS = [
+  { value: 'aid', title: 'Dona o chiedi' },
   { value: 'notices', title: 'Avvisi' },
   { value: 'event', title: 'Prossimo appuntamento' },
   { value: 'social', title: 'Iniziative sociali' },
@@ -34,5 +35,5 @@ export function homeSectionOrderError(value: unknown): string | undefined {
   const ids = sectionIds(value);
   return ids.length === HOME_SECTIONS.length && ids.every(isHomeSectionId) && new Set(ids).size === HOME_SECTIONS.length
     ? undefined
-    : 'L’elenco deve contenere tutte le sei sezioni, ciascuna una sola volta.';
+    : 'L’elenco deve contenere tutte le sezioni, ciascuna una sola volta.';
 }

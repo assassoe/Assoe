@@ -1,0 +1,68 @@
+---
+import type { AidFormSettings } from '@/content/types';
+import AidFormField from '@/components/AidFormField.astro';
+import { aidFormDeliveryAdapter } from '@/config/aidFormDelivery';
+import { createFormDeliveryConfig } from '@/utils/aidFormDelivery';
+import { sitePath } from '@/utils/sitePath';
+
+interface Props {
+  settings: AidFormSettings;
+  /** Solo per l'anteprima locale isolata: impedisce invii a servizi esterni. */
+  preview?: boolean;
+}
+
+const { settings, preview = false } = Astro.props;
+const confirmationUrl = new URL(sitePath('/dona-o-chiedi/grazie/'), Astro.site).href;
+const delivery = createFormDeliveryConfig(aidFormDeliveryAdapter, {
+  recipientEmail: settings.recipientEmail,
+  confirmationUrl,
+});
+---
+
+<form id="modulo-aiuto" class="aid-form" data-aid-form data-aid-preview={preview ? 'true' : 'false'} action={preview ? undefined : delivery.action} method="POST" aria-label="Segnalazione di donazioni o richieste di aiuto">
+  {delivery.hiddenFields.map(({ name, value }) => <input type="hidden" name={name} value={value} />)}
+  <input type="hidden" name="Tipo di richiesta" data-aid-request-label disabled />
+  <div class="aid-form__trap" aria-hidden="true">
+    <label for="aid-website">Lascia vuoto questo campo</label>
+    <input id="aid-website" type="text" name={delivery.honeypotName} tabindex="-1" autocomplete="off" />
+  </div>
+
+  <p class="aid-form__instructions">I campi contrassegnati con * sono obbligatori.</p>
+  <fieldset class="aid-form__choices aid-form__requests">
+    <legend>Come possiamo aiutarti? <span aria-hidden="true">*</span></legend>
+    <div class="aid-form__choice-list">
+      {settings.sections.map(({ id, title }) => (
+        <label class="aid-form__choice" for={`aid-request-${id}`}>
+          <input id={`aid-request-${id}`} type="radio" name="Percorso" value={id} data-aid-request data-label={title} aria-controls={`aid-section-${id}`} required />
+          <span>{title}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <p class="visually-hidden" data-aid-announcement role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p>Per mostrare i campi della tua richiesta serve JavaScript. Puoi contattare l’associazione dai <a href={sitePath('/chi-siamo/#contatti')}>recapiti disponibili</a> o usare il collegamento WhatsApp, se presente.</p></noscript>
+  <div class="aid-form__details" data-aid-details hidden>
+    {settings.sections.map((section) => (
+      <fieldset id={`aid-section-${section.id}`} class="aid-form__section" data-aid-section data-section-id={section.id} disabled hidden>
+        <legend class="aid-form__section-title">{section.title}</legend>
+        {section.description && <p class="aid-form__section-description">{section.description}</p>}
+        {section.fields.map((field) => <AidFormField field={field} sectionId={section.id} sectionTitle={section.title} />)}
+      </fieldset>
+    ))}
+
+    <div class="aid-form__privacy">
+      <p>Inserisci soltanto i dati necessari alla richiesta e a ricontattarti. Non inviare dati sanitari, documenti personali o informazioni su altre persone.</p>
+      <label class="aid-form__acknowledgement">
+        <input type="checkbox" name="Lettura informativa privacy" value="Confermata" required />
+        <span>Ho letto l’<a href={sitePath('/privacy/#modulo-aiuto')}>informativa sul trattamento dei dati del modulo</a>. *</span>
+      </label>
+      <p class="aid-form__help">{delivery.notice}</p>
+    </div>
+    <button class="button aid-form__submit" type="submit" disabled>{settings.submitLabel}</button>
+  </div>
+</form>
+
+<script>
+  import { initAidForms } from '@/scripts/aidForm';
+  initAidForms();
+</script>

@@ -1,0 +1,54 @@
+---
+import AidForm from '@/components/AidForm.astro';
+import type { AidFormSettings, ContactInfo } from '@/content/types';
+import { sitePath } from '@/utils/sitePath';
+import { whatsappHrefOrUndefined } from '@/utils/whatsapp';
+
+interface Props {
+  settings: AidFormSettings | null;
+  preview?: boolean;
+  contacts?: ContactInfo;
+}
+
+const { settings, contacts, preview = false } = Astro.props;
+const whatsappHref = whatsappHrefOrUndefined(contacts?.phone);
+---
+
+<main id="contenuto" class="container aid-page">
+  <header class="page-intro aid-page__intro">
+    <p class="eyebrow">Un aiuto concreto</p>
+    <h1>{settings?.title ?? 'Dona o chiedi un aiuto'}</h1>
+    {settings && <p>{settings.introduction}</p>}
+  </header>
+  {settings ? (
+    <div class="aid-page__layout">
+      <section class="aid-page__panel" aria-labelledby="aid-form-title">
+        <h2 id="aid-form-title">La tua segnalazione</h2>
+        <AidForm settings={settings} preview={preview} />
+      </section>
+      <div class="aid-page__sidebar">
+      {whatsappHref && (
+        <aside class="aid-page__whatsapp" aria-labelledby="aid-whatsapp-title">
+          <p class="eyebrow">Preferisci un messaggio?</p>
+          <h2 id="aid-whatsapp-title">Scrivici su WhatsApp</h2>
+          <p>Puoi contattare direttamente l’associazione, anche senza compilare il modulo.</p>
+          <a class="button" href={whatsappHref}>Apri WhatsApp</a>
+        </aside>
+      )}
+      <aside class="aid-page__aside" aria-labelledby="aid-next-title">
+        <p class="eyebrow">Dopo l’invio</p>
+        <h2 id="aid-next-title">Ne parliamo insieme</h2>
+        <p>L’associazione riceve la segnalazione e può ricontattarti al recapito indicato per chiarire i dettagli e valutare come procedere.</p>
+        <p>L’invio è un primo contatto: non garantisce la disponibilità o l’accettazione dei beni, né l’accesso al sostegno alimentare.</p>
+        <a class="text-link" href={sitePath('/chi-siamo/#contatti')}>Preferisci contattarci direttamente?</a>
+      </aside>
+      </div>
+    </div>
+  ) : (
+    <section class="aid-page__panel" aria-labelledby="aid-contact-title">
+      <h2 id="aid-contact-title">Parlane con l’associazione</h2>
+      <p>Il modulo al momento non è attivo. Se vuoi offrire un bene o chiedere un aiuto, puoi contattare direttamente i volontari.</p>
+      <a class="button" href={sitePath('/chi-siamo/#contatti')}>Vai ai contatti</a>
+    </section>
+  )}
+</main>
