@@ -81,6 +81,11 @@ test('i vecchi fields, requestLabels e showFor sono riconosciuti e conservati se
 test('lo Studio richiede soltanto il destinatario senza configurazioni di servizi alternativi', async () => {
   assert.equal(aidForm.fields.some(({ name }) => name === 'delivery'), false);
   assert.equal(Object.hasOwn(aidForm.initialValue, 'delivery'), false);
+  const code = 'abcdef01'.repeat(4);
+  const email = aidForm.fields.find(({ name }) => name === 'recipientEmail');
+  assert.equal(email.hidden({ document: { formSubmitCode: code } }), true);
+  assert.equal(email.hidden({ document: {} }), false);
+  assert.equal((await validate(document({ enabled: true, formSubmitCode: code }))).markers.length, 0);
   const valid = await validate(document({ enabled: true, recipientEmail: 'segreteria@example.org' }));
   assert.equal(valid.markers.some(({ level }) => level === 'error'), false);
 });

@@ -22,7 +22,7 @@ const [homeSections, notices, initiatives, articles, events, association, aidFor
 const featuredEvent = getNextEvent(events);
 ---
 
-<BaseLayout association={association}>
+<BaseLayout aidFormEnabled={Boolean(aidForm)} association={association}>
   <main id="contenuto">
     <section class="hero">
       <div class="container hero__panel">

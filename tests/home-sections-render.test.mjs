@@ -58,8 +58,8 @@ import ArticleList from '../components/ArticleList.astro';
 ---
 <ArticleList articles={${JSON.stringify(content.articles)}} />`);
   for (const [name, association] of Object.entries({
-    membership: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: { membershipFormUrl: 'https://cdn.sanity.io/files/project/production/form.pdf' } },
-    contact: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: {} },
+    membership: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: [], membershipFormUrl: 'https://cdn.sanity.io/files/project/production/form.pdf' },
+    contact: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: [] },
   })) {
     fs.writeFileSync(path.join(fixture, 'src/pages', `${name}.astro`), `---
 import JoinUsCta from '../components/JoinUsCta.astro';
@@ -79,6 +79,9 @@ const association = ${JSON.stringify(association)};
     listInitiatives: async () => [], listArticles: async () => [], listEvents: async () => [],
   };`);
   fs.copyFileSync(path.join(project, 'src/pages/chi-siamo.astro'), path.join(fixture, 'src/pages/chi-siamo.astro'));
+  const suspendedContacts = fs.readFileSync(path.join(project, 'src/pages/chi-siamo.astro'), 'utf8')
+    .replace('contentRepository.getAidForm()', 'Promise.resolve(null)');
+  fs.writeFileSync(path.join(fixture, 'src/pages/contatti-sospesi.astro'), suspendedContacts);
   fs.copyFileSync(path.join(project, 'src/pages/index.astro'), path.join(fixture, 'src/pages/index.astro'));
   fs.cpSync(path.join(project, 'src/pages/privacy'), path.join(fixture, 'src/pages/privacy'), { recursive: true });
   fs.cpSync(path.join(project, 'src/pages/dona-o-chiedi'), path.join(fixture, 'src/pages/dona-o-chiedi'), { recursive: true });
@@ -198,6 +201,10 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.equal(home.querySelector('meta[property="og:description"]').content, home.querySelector('meta[name="description"]').content);
   assert.equal(home.querySelector('footer a[href="/Assoe/privacy/"]').textContent, 'Privacy');
   assert.equal(home.querySelector('footer .site-footer__bottom-links--contact-only'), null);
+  const contactPanel = document('chi-siamo').querySelector('#contatti');
+  assert.equal(contactPanel.querySelector('.about-contact__channels a[href*="dona-o-chiedi"]'), null);
+  assert.equal(contactPanel.querySelector('.about-contact__aid a').textContent, 'Apri il modulo');
+  assert.equal(document('contatti-sospesi').querySelector('.about-contact__aid, a[href*="/dona-o-chiedi/"]'), null);
   const privacy = document('privacy');
   assert.match(privacy.body.textContent, /Il titolare è Nome dal CMS Seconda parte ODV/);
   assert.match(privacy.body.textContent, /Via del CMS 42, 00100 Roma RM/);
@@ -208,6 +215,7 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.doesNotMatch(privacy.body.textContent, /93038190638|info@assoe\.it|Via Ponti Rossi/);
   assert.equal(privacy.querySelector('time').getAttribute('datetime'), '2026-12-04');
   assert.ok(privacy.querySelector('#modulo-aiuto'));
+  assert.equal(privacy.querySelectorAll('.privacy-sections > section[aria-labelledby]').length, 8);
   assert.match(privacy.body.textContent, /30 giorni/);
   const aid = document('dona-o-chiedi');
   const form = aid.querySelector('form');

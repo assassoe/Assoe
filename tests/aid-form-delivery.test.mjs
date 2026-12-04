@@ -5,7 +5,7 @@ import { createFormDeliveryConfig } from '../src/utils/aidFormDelivery.ts';
 import { formSubmitAdapter } from '../src/utils/formSubmit.ts';
 
 const input = {
-  recipientEmail: ' segreteria+aiuto@example.org ',
+  recipient: ' segreteria+aiuto@example.org ',
   confirmationUrl: 'https://assoe.it/dona-o-chiedi/grazie/',
 };
 
@@ -22,16 +22,21 @@ test('FormSubmit è l’adapter collegato al modulo e conserva il contratto di i
   assert.match(result.notice, /FormSubmit/);
 });
 
+test('il codice di attivazione funziona anche con l’endpoint AJAX', () => {
+  const recipient = 'abcd1234'.repeat(4);
+  assert.equal(formSubmitAdapter.createConfig({ ...input, recipient }).action, 'https://formsubmit.co/ajax/' + recipient);
+});
+
 test('l’adapter codifica il destinatario in un solo segmento e rifiuta indirizzi non validi', () => {
   const email = 'a/b?c#d@example.org';
-  const { action } = formSubmitAdapter.createConfig({ ...input, recipientEmail: email });
+  const { action } = formSubmitAdapter.createConfig({ ...input, recipient: email });
   const url = new URL(action);
   assert.equal(url.origin, 'https://formsubmit.co');
   assert.equal(url.pathname, `/ajax/${encodeURIComponent(email)}`);
   assert.equal(url.search, '');
   assert.equal(url.hash, '');
-  for (const recipientEmail of ['', ' ', 'non-email', 'a@example.org\nBCC:altri@example.org']) {
-    assert.throws(() => formSubmitAdapter.createConfig({ ...input, recipientEmail }), /Email destinataria/);
+  for (const recipient of ['', ' ', 'non-email', 'a@example.org\nBCC:altri@example.org']) {
+    assert.throws(() => formSubmitAdapter.createConfig({ ...input, recipient }), /Email destinataria/);
   }
 });
 
@@ -57,7 +62,7 @@ test('una conferma non valida blocca la delega al servizio', () => {
 test('configurazioni successive mantengono destinatari e ritorni indipendenti', () => {
   const first = createFormDeliveryConfig(formSubmitAdapter, input);
   const second = createFormDeliveryConfig(formSubmitAdapter, {
-    recipientEmail: 'altra@example.org', confirmationUrl: 'https://assoe.it/altra-conferma/',
+    recipient: 'altra@example.org', confirmationUrl: 'https://assoe.it/altra-conferma/',
   });
   assert.equal(first.action, 'https://formsubmit.co/ajax/segreteria%2Baiuto%40example.org');
   assert.equal(first.confirmationUrl, input.confirmationUrl);

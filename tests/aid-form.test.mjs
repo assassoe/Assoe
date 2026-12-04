@@ -15,7 +15,19 @@ test('il modulo resta sospeso se assente o disattivato e richiede un recapito es
     assert.equal(aidFormError(value), true);
   }
   assert.throws(() => parseAidForm({ ...INITIAL_AID_FORM, enabled: true }), /Email destinataria/);
-  assert.equal(parseAidForm(valid()).recipientEmail, 'segreteria@example.org');
+  assert.equal(parseAidForm(valid()).recipient, 'segreteria@example.org');
+});
+
+test('il codice pubblico sostituisce la casella e rifiuta valori estranei', () => {
+  const code = '0123456789abcdef'.repeat(2);
+  for (const recipientEmail of [undefined, 'privata@example.org']) {
+    const settings = parseAidForm({ ...valid(), recipientEmail, formSubmitCode: ' ' + code + ' ' });
+    assert.equal(settings.recipient, code);
+    assert.ok(!JSON.stringify(settings).includes('privata@example.org'));
+  }
+  for (const formSubmitCode of [42, '../' + code, code.slice(1), code + '0', 'z'.repeat(32)]) {
+    assert.throws(() => parseAidForm({ ...valid(), formSubmitCode }), /codice FormSubmit/);
+  }
 });
 
 test('crea nuove sezioni arbitrarie e conserva ordine, tipi e campi indipendenti', () => {
@@ -139,5 +151,5 @@ test('il provider condivide la lettura in build e rilegge nuove sezioni e sospen
   current = { ...valid(), recipientEmail: '' };
   await assert.rejects(development.getAidForm(), /Email destinataria/);
   current = valid();
-  assert.equal((await development.getAidForm()).recipientEmail, 'segreteria@example.org');
+  assert.equal((await development.getAidForm()).recipient, 'segreteria@example.org');
 });

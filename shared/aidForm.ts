@@ -1,4 +1,4 @@
-import { emailAddressOrUndefined } from './url.ts';
+import { formSubmitRecipient } from './formSubmitRecipient.ts';
 import { legacyAidFormSections } from './legacyAidForm.ts';
 
 export const AID_FIELD_TYPES = [
@@ -29,7 +29,7 @@ export interface AidFormSection {
 export interface AidFormSettings {
   title: string;
   introduction: string;
-  recipientEmail: string;
+  recipient: string;
   submitLabel: string;
   sections: AidFormSection[];
 }
@@ -153,10 +153,8 @@ export function parseAidForm(value: unknown): AidFormSettings | null {
   const title = text(form.title, 100, 'Titolo');
   const introduction = text(form.introduction, 1500, 'Introduzione');
   const submitLabel = text(form.submitLabel, 60, 'Pulsante di invio');
-  const recipientEmail = emailAddressOrUndefined(text(form.recipientEmail, 254, 'Email destinataria'));
-  if (!recipientEmail) throw new Error('Inserisci un’email destinataria valida.');
   return {
-    title, introduction, recipientEmail, submitLabel,
+    title, introduction, submitLabel, recipient: formSubmitRecipient(form.recipientEmail, form.formSubmitCode),
     sections: parseSections(form.sections ?? legacyAidFormSections(form)),
   };
 }

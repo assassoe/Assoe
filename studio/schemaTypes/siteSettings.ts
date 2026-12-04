@@ -1,4 +1,5 @@
-import { defineField, defineType } from 'sanity';
+import { legacyAssociationDocuments } from '../../shared/associationDocuments';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 import { validIbanOrUndefined } from '../../shared/iban';
 import { validateEditorialImageSize } from './editorialImage';
 import { imageDescription } from './imageDescriptions';
@@ -108,36 +109,23 @@ export const siteSettings = defineType({
       of: [{ type: 'socialLink' }],
     }),
     defineField({
-      name: 'membershipForm',
-      title: 'Domanda di iscrizione PDF',
-      description: 'Modulo vuoto da compilare e inviare all’associazione. Non caricare domande compilate o documenti personali.',
-      type: 'file',
-      options: { accept: 'application/pdf' },
+      name: 'documents', title: 'Documenti', type: 'array',
+      description: 'Aggiungi i PDF pubblici dell’associazione e trascinali nell’ordine da mostrare in Chi siamo.',
+      of: [defineArrayMember({
+        name: 'associationDocument', title: 'Documento', type: 'object',
+        fields: [
+          defineField({ name: 'title', title: 'Nome documento', type: 'string', validation: (rule) => rule.required() }),
+          defineField({ name: 'file', title: 'File PDF', type: 'file', options: { accept: 'application/pdf' }, validation: (rule) => rule.required().assetRequired() }),
+          defineField({ name: 'membership', title: 'Usa come domanda di iscrizione', type: 'boolean', description: 'Collega questo PDF anche all’invito ad associarsi.' }),
+        ],
+        preview: { select: { title: 'title' } },
+      })],
+      validation: (rule) => rule.custom((items) => (items ?? []).filter((item) => item && typeof item === 'object' && 'membership' in item && item.membership === true).length <= 1 || 'Scegli una sola domanda di iscrizione.'),
     }),
-    defineField({
-      name: 'statute',
-      title: 'Statuto PDF',
-      type: 'file',
-      options: { accept: 'application/pdf' },
-    }),
-    defineField({
-      name: 'regulation',
-      title: 'Regolamento PDF',
-      type: 'file',
-      options: { accept: 'application/pdf' },
-    }),
-    defineField({
-      name: 'privacyPolicy',
-      title: 'Privacy policy',
-      type: 'file',
-      options: { accept: 'application/pdf' },
-    }),
-    defineField({
-      name: 'cookiePolicy',
-      title: 'Cookie policy',
-      type: 'file',
-      options: { accept: 'application/pdf' },
-    }),
+    defineField({ name: 'documentsMigrated', title: 'Elenco documenti migrato', type: 'boolean', hidden: true, readOnly: true }),
+    ...legacyAssociationDocuments.map(({ field, title }) => defineField({
+      name: field, title, type: 'file', hidden: true, readOnly: true,
+    })),
   ],
   preview: {
     select: {
