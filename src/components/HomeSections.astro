@@ -3,8 +3,9 @@ import HomeArticles from './HomeArticles.astro';
 import HomeNextEvent from './HomeNextEvent.astro';
 import HomeSupport from './HomeSupport.astro';
 import HomeNotices from './HomeNotices.astro';
+import HomeAidSection from './HomeAidSection.astro';
 import InitiativeAreaSection from './InitiativeAreaSection.astro';
-import type { ArticleSummary, EventSummary, HomeNotice, HomeSectionId, InitiativeSummary } from '@/content/types';
+import type { AidFormSettings, ArticleSummary, EventSummary, HomeNotice, HomeSectionId, InitiativeSummary } from '@/content/types';
 import { groupInitiatives } from '@/utils/initiatives';
 
 interface Props {
@@ -13,13 +14,15 @@ interface Props {
   initiatives: InitiativeSummary[];
   articles: ArticleSummary[];
   featuredEvent?: EventSummary;
+  aidForm?: AidFormSettings | null;
 }
-const { homeSections, notices, initiatives, articles, featuredEvent } = Astro.props;
+const { homeSections, notices, initiatives, articles, featuredEvent, aidForm = null } = Astro.props;
 const initiativeGroups = groupInitiatives(initiatives);
 ---
 
 {homeSections.map((section) => (
   <>
+    {section === 'aid' && <HomeAidSection settings={aidForm} />}
     {section === 'notices' && <HomeNotices notices={notices} />}
     {section === 'event' && featuredEvent && <HomeNextEvent event={featuredEvent} />}
     {initiativeGroups.filter((group) => group.value === section).map((group) => (

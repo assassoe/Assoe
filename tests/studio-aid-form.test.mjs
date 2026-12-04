@@ -32,6 +32,9 @@ const validate = async (value) => ({ markers: await validateDocumentWithWorkspac
 test('lo schema reale prepara campi e percorsi senza attivare il modulo o inventare il destinatario', async () => {
   assert.equal(aidForm.initialValue.enabled, false);
   assert.equal(aidForm.initialValue.recipientEmail, undefined);
+  assert.deepEqual(aidForm.initialValue.sections.map(({ title }) => title), ['Ho qualcosa da donare', 'Ho bisogno di qualcosa', 'Sostegno alimentare']);
+  assert.deepEqual(aidForm.initialValue.sections.map(({ fields }) => fields.length), [4, 4, 3]);
+  assert.ok(aidForm.initialValue.sections.every(({ fields }) => fields.every(({ label }) => label !== 'Comune')));
   assert.equal((await validate(document())).markers.some(({ level }) => level === 'error'), false);
   const active = await validate(document({ enabled: true, recipientEmail: 'segreteria@example.org' }));
   assert.equal(active.markers.some(({ level }) => level === 'error'), false);

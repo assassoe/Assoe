@@ -36,7 +36,6 @@ export interface AidFormSettings {
 
 function initialContactFields() {
   return [
-    { _key: 'comune', _type: 'aidFormField', label: 'Comune', kind: 'text', required: true },
     { _key: 'nome', _type: 'aidFormField', label: 'Come ti chiami?', kind: 'text', required: true },
     { _key: 'recapito', _type: 'aidFormField', label: 'Telefono o email', kind: 'text', required: true, help: 'Lascia un recapito a cui i volontari possano contattarti.' },
   ];
@@ -68,8 +67,8 @@ export const INITIAL_AID_FORM = {
       ],
     },
     {
-      _key: 'food', _type: 'aidFormSection', title: 'Vorrei aiuto dal Banco Alimentare',
-      description: 'Lascia nome, comune e recapito: i volontari potranno ricontattarti e spiegarti come procedere. Questo è un primo contatto e non conferma l’accesso al sostegno alimentare.',
+      _key: 'food', _type: 'aidFormSection', title: 'Sostegno alimentare',
+      description: 'Lascia nome e recapito: i volontari potranno ricontattarti e spiegarti come procedere. Questo è un primo contatto e non conferma l’accesso al sostegno alimentare.',
       fields: [
         ...initialContactFields(),
         { _key: 'messaggio', _type: 'aidFormField', label: 'Vuoi aggiungere un messaggio per i volontari?', kind: 'textarea', required: false, help: 'Facoltativo. Non inserire documenti o dettagli sanitari ed economici.' },

@@ -9,10 +9,10 @@ import {
 } from '../shared/homeSections.ts';
 import { homeSectionOrderQuery } from '../src/content/providers/sanityQueries.ts';
 
-const defaults = ['notices', 'event', 'social', 'volunteering', 'articles', 'support'];
+const defaults = ['aid', 'notices', 'event', 'social', 'volunteering', 'articles', 'support'];
 const items = (ids) => ids.map((section) => ({ _type: 'homeSection', _key: section, section }));
 
-test('sono riordinabili solo le sei sezioni sotto la presentazione iniziale', () => {
+test('sono riordinabili tutte le sezioni sotto la presentazione iniziale, compresi i moduli', () => {
   assert.deepEqual(HOME_SECTIONS.map(({ value }) => value), defaults);
   for (const id of defaults) assert.equal(isHomeSectionId(id), true);
   for (const id of ['hero', 'unknown', 'constructor', '', null, undefined, 1, {}]) {
@@ -39,7 +39,7 @@ test('mantiene qualsiasi ordine editoriale completo senza modificare il dato ori
 test('scarta elementi sconosciuti e duplicati e aggiunge in fondo le sezioni mancanti', () => {
   const value = [null, 1, false, 'social', {}, { section: 'hero' }, { section: 42 },
     ...items(['support', 'social', 'support', 'articles'])];
-  assert.deepEqual(resolveHomeSectionOrder(value), ['support', 'social', 'articles', 'notices', 'event', 'volunteering']);
+  assert.deepEqual(resolveHomeSectionOrder(value), ['support', 'social', 'articles', 'aid', 'notices', 'event', 'volunteering']);
   assert.equal(resolveHomeSectionOrder(value).length, defaults.length);
 });
 
@@ -49,8 +49,16 @@ test('lo Studio ammette il campo assente ma rifiuta sezioni mancanti, duplicate 
   for (const value of [[], {}, 42, 'notices', items(defaults.slice(1)), items([...defaults, 'event']),
     items(['event', ...defaults.slice(1)]), items(['unknown', ...defaults.slice(1)]),
     [null, ...items(defaults.slice(1))], defaults]) {
-    assert.match(homeSectionOrderError(value), /sei sezioni/);
+    assert.match(homeSectionOrderError(value), /tutte le sezioni/);
   }
+});
+
+test('aggiunge i moduli agli ordini precedenti senza riordinare le sei sezioni salvate', () => {
+  const previous = items(['support', 'articles', 'volunteering', 'social', 'event', 'notices']);
+  const before = structuredClone(previous);
+  assert.deepEqual(resolveHomeSectionOrder(previous), [...previous.map(({ section }) => section), 'aid']);
+  assert.match(homeSectionOrderError(previous), /tutte le sezioni/);
+  assert.deepEqual(previous, before);
 });
 
 test('la query legge l’ordine senza modificare o confondere gli avvisi esistenti', async () => {

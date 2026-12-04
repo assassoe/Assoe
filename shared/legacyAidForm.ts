@@ -8,7 +8,7 @@ interface LegacySection {
 const legacyChoices = [
   { id: 'donation', title: 'Ho qualcosa da donare' },
   { id: 'need', title: 'Ho bisogno di qualcosa' },
-  { id: 'food', title: 'Vorrei aiuto dal Banco Alimentare' },
+  { id: 'food', title: 'Sostegno alimentare' },
 ];
 
 function legacyField(value: unknown): Record<string, unknown> {

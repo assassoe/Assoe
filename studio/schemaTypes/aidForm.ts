@@ -37,7 +37,7 @@ export const aidForm = defineType({
     defineField({ name: 'submitLabel', title: 'Testo del pulsante di invio', type: 'string', validation: (rule) => rule.max(60) }),
     defineField({
       name: 'sections', title: 'Sezioni del modulo', type: 'array',
-      description: 'Aggiungi una sezione per ogni tipo di richiesta. Puoi riordinarle trascinandole: il titolo sarà una delle scelte iniziali del modulo. Apri una sezione per creare i suoi campi.',
+      description: 'Aggiungi una sezione per ogni tipo di richiesta. Puoi riordinarle trascinandole: le prime tre compaiono anche in homepage, tutte sono disponibili nella pagina del modulo. Apri una sezione per creare i suoi campi.',
       validation: (rule) => rule.min(1).max(20),
       of: [defineArrayMember({
         name: 'aidFormSection', title: 'Sezione', type: 'object',
