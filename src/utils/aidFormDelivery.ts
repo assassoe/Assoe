@@ -1,13 +1,14 @@
 import { httpsUrlOrUndefined } from '../../shared/url.ts';
 
 export interface FormDeliveryInput {
-  recipientEmail: string;
+  recipient: string;
   confirmationUrl: string;
 }
 
-/** Configurazione comune consumata dal modulo per un normale POST HTML. */
+/** Configurazione comune per l'invio in background e il ritorno al sito. */
 export interface FormDeliveryConfig {
   action: string;
+  confirmationUrl: string;
   honeypotName: string;
   hiddenFields: ReadonlyArray<{ name: string; value: string }>;
   notice: string;
@@ -16,6 +17,7 @@ export interface FormDeliveryConfig {
 /** Ogni servizio traduce le proprie convenzioni nel contratto del modulo. */
 export interface FormDeliveryAdapter {
   createConfig(input: FormDeliveryInput): FormDeliveryConfig;
+  submit(action: string, data: FormData): Promise<void>;
 }
 
 export function createFormDeliveryConfig(adapter: FormDeliveryAdapter, input: FormDeliveryInput): FormDeliveryConfig {

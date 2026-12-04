@@ -12,27 +12,22 @@ import { toParagraphs } from '@/utils/paragraphs';
 import { sitePath } from '@/utils/sitePath';
 import { telephoneHrefOrUndefined } from '../../shared/url';
 
-const [association, people] = await Promise.all([
+const [association, people, aidForm] = await Promise.all([
   getPageAssociation(Astro.locals, contentRepository),
   contentRepository.listPeople(),
+  contentRepository.getAidForm(),
 ]);
 const boardMembers = getBoardMembers(people);
 const aboutParagraphs = toParagraphs(association?.aboutText);
 
-const documents = association ? [
-  { label: 'Domanda di iscrizione', url: association.documents.membershipFormUrl },
-  { label: 'Statuto', url: association.documents.statuteUrl },
-  { label: 'Regolamento', url: association.documents.regulationUrl },
-  { label: 'Informativa sulla privacy', url: association.documents.privacyPolicyUrl },
-  { label: 'Informativa sui cookie', url: association.documents.cookiePolicyUrl },
-].filter((document): document is { label: string; url: string } => Boolean(document.url)) : [];
+const documents = association?.documents ?? [];
 const contacts = association?.contacts;
 const hasAddress = Boolean(contacts?.address || contacts?.postalCode || contacts?.city || contacts?.province);
 const hasContactMethods = Boolean(contacts?.email || contacts?.phone || association?.socialLinks.length);
 const phoneHref = telephoneHrefOrUndefined(contacts?.phone);
 ---
 
-<BaseLayout title="Chi siamo" association={association}>
+<BaseLayout aidFormEnabled={Boolean(aidForm)} title="Chi siamo" association={association}>
   <main id="contenuto" class="container">
     <div class="page-intro">
       <BrandEyebrow />
@@ -83,8 +78,16 @@ const phoneHref = telephoneHrefOrUndefined(contacts?.phone);
                 </div>
               )}
             </dl>
-            <p><a href={sitePath('/dona-o-chiedi/')}>Vuoi donare un bene o chiedere un aiuto?</a></p>
           </div>
+        )}
+        {aidForm && (
+          <section class="about-contact__aid" aria-labelledby="aiuto-contatti">
+            <div>
+              <h3 id="aiuto-contatti">{aidForm.title}</h3>
+              <p>Scegli il tipo di richiesta e scrivi ai volontari.</p>
+            </div>
+            <a class="button button--light" href={sitePath('/dona-o-chiedi/')}>Apri il modulo</a>
+          </section>
         )}
       </div>
     </section>
@@ -116,7 +119,7 @@ const phoneHref = telephoneHrefOrUndefined(contacts?.phone);
           <h2 id="documenti-associazione">Documenti</h2>
           <ul class="link-list">
             {documents.map((document) => (
-              <li><a href={document.url}>{document.label} (PDF)</a></li>
+              <li><a href={document.url}>{document.title} (PDF)</a></li>
             ))}
           </ul>
         </section>

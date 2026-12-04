@@ -5,14 +5,13 @@ import { sitePath } from '@/utils/sitePath';
 
 interface Props {
   association: AssociationInfo | null;
+  aidFormEnabled: boolean;
 }
 
-const { association } = Astro.props;
+const { association, aidFormEnabled } = Astro.props;
 const name = association?.name || SITE_NAME;
 const contacts = association?.contacts;
 const hasAddress = Boolean(contacts?.address || contacts?.postalCode || contacts?.city || contacts?.province);
-const documents = association?.documents;
-const hasDocuments = Boolean(documents?.statuteUrl || documents?.regulationUrl || documents?.privacyPolicyUrl || documents?.cookiePolicyUrl);
 const copyright = association?.copyright?.trim();
 const copyrightText = copyright?.replace(name, '').trim() || String(new Date().getFullYear());
 const copyrightLabel = copyrightText.startsWith('©') ? copyrightText : `© ${copyrightText}`;
@@ -38,7 +37,7 @@ const copyrightLabel = copyrightText.startsWith('©') ? copyrightText : `© ${co
       </div>
 
       <nav class="site-footer__links" aria-label="Collegamenti utili">
-        <a href={sitePath('/dona-o-chiedi/')}>Dona o chiedi</a>
+        {aidFormEnabled && <a href={sitePath('/dona-o-chiedi/')}>Dona o chiedi</a>}
         <a href={sitePath('/chi-siamo/#contatti')}>Contattaci</a>
       </nav>
     </div>
@@ -51,8 +50,8 @@ const copyrightLabel = copyrightText.startsWith('©') ? copyrightText : `© ${co
       >
         <a href={sitePath('/privacy/')}>Privacy</a>
         <a class="site-footer__contact-mobile" href={sitePath('/chi-siamo/#contatti')}>Contattaci</a>
-        <a class="site-footer__contact-mobile" href={sitePath('/dona-o-chiedi/')}>Dona o chiedi</a>
-        {hasDocuments && <a href={sitePath('/chi-siamo/#documenti-associazione')}>Documenti</a>}
+        {aidFormEnabled && <a class="site-footer__contact-mobile" href={sitePath('/dona-o-chiedi/')}>Dona o chiedi</a>}
+        {Boolean(association?.documents.length) && <a href={sitePath('/chi-siamo/#documenti-associazione')}>Documenti</a>}
       </nav>
     </div>
 

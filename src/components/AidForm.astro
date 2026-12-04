@@ -14,12 +14,12 @@ interface Props {
 const { settings, preview = false } = Astro.props;
 const confirmationUrl = new URL(sitePath('/dona-o-chiedi/grazie/'), Astro.site).href;
 const delivery = createFormDeliveryConfig(aidFormDeliveryAdapter, {
-  recipientEmail: settings.recipientEmail,
+  recipient: settings.recipient,
   confirmationUrl,
 });
 ---
 
-<form id="modulo-aiuto" class="aid-form" data-aid-form data-aid-preview={preview ? 'true' : 'false'} action={preview ? undefined : delivery.action} method="POST" aria-label="Segnalazione di donazioni o richieste di aiuto">
+<form id="modulo-aiuto" class="aid-form" data-aid-form data-aid-preview={preview ? 'true' : 'false'} data-aid-confirmation={delivery.confirmationUrl} action={preview ? undefined : delivery.action} method="POST" aria-label="Segnalazione di donazioni o richieste di aiuto">
   {delivery.hiddenFields.map(({ name, value }) => <input type="hidden" name={name} value={value} />)}
   <input type="hidden" name="Tipo di richiesta" data-aid-request-label disabled />
   <div class="aid-form__trap" aria-hidden="true">
@@ -59,6 +59,7 @@ const delivery = createFormDeliveryConfig(aidFormDeliveryAdapter, {
       <p class="aid-form__help">{delivery.notice}</p>
     </div>
     <button class="button aid-form__submit" type="submit" disabled>{settings.submitLabel}</button>
+    <p data-aid-delivery-status role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
 </form>
 

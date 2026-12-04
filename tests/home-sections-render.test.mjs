@@ -58,8 +58,8 @@ import ArticleList from '../components/ArticleList.astro';
 ---
 <ArticleList articles={${JSON.stringify(content.articles)}} />`);
   for (const [name, association] of Object.entries({
-    membership: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: { membershipFormUrl: 'https://cdn.sanity.io/files/project/production/form.pdf' } },
-    contact: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: {} },
+    membership: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: [], membershipFormUrl: 'https://cdn.sanity.io/files/project/production/form.pdf' },
+    contact: { name: 'Associazione', contacts: { email: 'info@assoe.it' }, socialLinks: [], documents: [] },
   })) {
     fs.writeFileSync(path.join(fixture, 'src/pages', `${name}.astro`), `---
 import JoinUsCta from '../components/JoinUsCta.astro';
@@ -79,6 +79,9 @@ const association = ${JSON.stringify(association)};
     listInitiatives: async () => [], listArticles: async () => [], listEvents: async () => [],
   };`);
   fs.copyFileSync(path.join(project, 'src/pages/chi-siamo.astro'), path.join(fixture, 'src/pages/chi-siamo.astro'));
+  const suspendedContacts = fs.readFileSync(path.join(project, 'src/pages/chi-siamo.astro'), 'utf8')
+    .replace('contentRepository.getAidForm()', 'Promise.resolve(null)');
+  fs.writeFileSync(path.join(fixture, 'src/pages/contatti-sospesi.astro'), suspendedContacts);
   fs.copyFileSync(path.join(project, 'src/pages/index.astro'), path.join(fixture, 'src/pages/index.astro'));
   fs.cpSync(path.join(project, 'src/pages/privacy'), path.join(fixture, 'src/pages/privacy'), { recursive: true });
   fs.cpSync(path.join(project, 'src/pages/dona-o-chiedi'), path.join(fixture, 'src/pages/dona-o-chiedi'), { recursive: true });
@@ -198,6 +201,10 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.equal(home.querySelector('meta[property="og:description"]').content, home.querySelector('meta[name="description"]').content);
   assert.equal(home.querySelector('footer a[href="/Assoe/privacy/"]').textContent, 'Privacy');
   assert.equal(home.querySelector('footer .site-footer__bottom-links--contact-only'), null);
+  const contactPanel = document('chi-siamo').querySelector('#contatti');
+  assert.equal(contactPanel.querySelector('.about-contact__channels a[href*="dona-o-chiedi"]'), null);
+  assert.equal(contactPanel.querySelector('.about-contact__aid a').textContent, 'Apri il modulo');
+  assert.equal(document('contatti-sospesi').querySelector('.about-contact__aid, a[href*="/dona-o-chiedi/"]'), null);
   const privacy = document('privacy');
   assert.match(privacy.body.textContent, /Il titolare è Nome dal CMS Seconda parte ODV/);
   assert.match(privacy.body.textContent, /Via del CMS 42, 00100 Roma RM/);
@@ -206,14 +213,17 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.equal(privacy.querySelectorAll('a[href="mailto:contatti-cms@example.org"]').length, 2);
   assert.match(privacy.querySelector('meta[name="description"]').content, /Nome dal CMS Seconda parte ODV/);
   assert.doesNotMatch(privacy.body.textContent, /93038190638|info@assoe\.it|Via Ponti Rossi/);
-  assert.equal(privacy.querySelector('time').getAttribute('datetime'), '2026-12-03');
+  assert.equal(privacy.querySelector('time').getAttribute('datetime'), '2026-12-04');
   assert.ok(privacy.querySelector('#modulo-aiuto'));
+  assert.equal(privacy.querySelectorAll('.privacy-sections > section[aria-labelledby]').length, 8);
   assert.match(privacy.body.textContent, /30 giorni/);
   const aid = document('dona-o-chiedi');
   const form = aid.querySelector('form');
-  assert.equal(form.action, 'https://formsubmit.co/modulo%40example.org');
+  assert.equal(form.action, 'https://formsubmit.co/ajax/modulo%40example.org');
   assert.equal(form.method, 'post');
-  assert.equal(form.querySelector('[name="_next"]').value, 'https://example.org/Assoe/dona-o-chiedi/grazie/');
+  assert.equal(form.dataset.aidConfirmation, 'https://example.org/Assoe/dona-o-chiedi/grazie/');
+  assert.equal(form.querySelector('[name="_next"]'), null);
+  assert.ok(form.querySelector('[data-aid-delivery-status][aria-live="polite"]'));
   assert.equal(form.querySelector('[name="_captcha"]'), null);
   assert.ok(form.querySelector('[name="_honey"]'));
   assert.equal(form.querySelector('[name="_cc"], [type="file"]'), null);
@@ -256,7 +266,17 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.match(customForm.textContent, /<img src=x onerror=alert\(1\)>/);
   assert.equal(document('modulo-sospeso').querySelector('form'), null);
   assert.ok(document('modulo-sospeso').querySelector('a[href="/Assoe/chi-siamo/#contatti"]'));
-  assert.equal(document('dona-o-chiedi/grazie').querySelector('meta[name="robots"]').content, 'noindex,nofollow');
+  const thanks = document('dona-o-chiedi/grazie');
+  assert.equal(thanks.querySelector('meta[name="robots"]').content, 'noindex,nofollow');
+  assert.match(thanks.body.textContent, /Tra 5 secondi/);
+  const redirectScript = [...thanks.querySelectorAll('script')].find(({ textContent }) => textContent.includes('location.replace'));
+  let destination;
+  let delay;
+  const runRedirect = new Function('window', redirectScript.textContent);
+  runRedirect({ setTimeout(callback, milliseconds) { delay = milliseconds; callback(); }, location: { replace(value) { destination = value; } } });
+  assert.equal(delay, 5000);
+  assert.equal(destination, '/Assoe/');
+  assert.equal(thanks.querySelector('.button').getAttribute('href'), '/Assoe/');
   const security = fs.readFileSync(path.join(fixture, 'dist/.well-known/security.txt'), 'utf8');
   assert.match(security, /^Contact: mailto:contatti-cms@example.org\nExpires: /);
   assert.ok(new Date(security.match(/^Expires: (.+)$/m)[1]).getTime() > Date.now());

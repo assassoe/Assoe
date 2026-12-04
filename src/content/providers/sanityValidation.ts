@@ -110,11 +110,7 @@ export interface SanityAssociation {
     province: string | null;
   } | null;
   socialLinks?: Array<{ platform: string; url: string } | null> | null;
-  statuteUrl?: string | null;
-  membershipFormUrl?: string | null;
-  regulationUrl?: string | null;
-  privacyPolicyUrl?: string | null;
-  cookiePolicyUrl?: string | null;
+  documents?: Array<{ title?: string | null; url?: string | null; membership?: boolean | null } | null> | null;
 }
 
 const eventStatuses = new Set<EventStatus>(['scheduled', 'ongoing', 'completed', 'cancelled']);
@@ -246,6 +242,14 @@ export function isSanityHomeNotice(value: unknown): value is SanityHomeNotice {
     && (value.expiresOn === undefined || value.expiresOn === null || isCalendarDate(value.expiresOn));
 }
 
+function validAssociationDocuments(value: unknown): boolean {
+  if (value == null) return true;
+  return Array.isArray(value) && value.every((item) => item === null || (
+    isRecord(item) && isOptionalString(item.title) && isOptionalString(item.url)
+    && (item.membership == null || typeof item.membership === 'boolean')
+  ));
+}
+
 export function isSanityAssociation(value: unknown): value is SanityAssociation {
   if (!isRecord(value) || (!isNonEmptyString(value.associationShortName) && !isNonEmptyString(value.associationName))) return false;
 
@@ -263,13 +267,10 @@ export function isSanityAssociation(value: unknown): value is SanityAssociation 
     'taxCode',
     'registryInfo',
     'copyright',
-    'statuteUrl',
-    'membershipFormUrl',
-    'regulationUrl',
-    'privacyPolicyUrl',
-    'cookiePolicyUrl',
   ];
   if (!stringFields.every((field) => isOptionalString(value[field]))) return false;
+
+  if (!validAssociationDocuments(value.documents)) return false;
 
   for (const field of ['bankDetails', 'contacts'] as const) {
     const nested = value[field];

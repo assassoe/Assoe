@@ -193,12 +193,8 @@ test('normalizza galleria, rich text e impostazioni associative incomplete', () 
       province: undefined,
     },
     socialLinks: [],
-    documents: {
-      statuteUrl: undefined,
-      regulationUrl: undefined,
-      privacyPolicyUrl: undefined,
-      cookiePolicyUrl: undefined,
-    },
+    documents: [],
+    membershipFormUrl: undefined,
   });
 
   assert.deepEqual(toAssociationInfo({
@@ -212,10 +208,7 @@ test('normalizza galleria, rich text e impostazioni associative incomplete', () 
     copyright: '© Asso è…',
     contacts: { email: 'info@example.org', phone: '+39 333 1234567', address: 'Via Roma', postalCode: '80100', city: 'Napoli', province: 'NA' },
     socialLinks: [{ platform: 'Facebook', url: 'https://facebook.com/assoe' }],
-    statuteUrl: 'https://cdn.sanity.io/statute.pdf',
-    regulationUrl: 'https://cdn.sanity.io/regulation.pdf',
-    privacyPolicyUrl: 'https://cdn.sanity.io/privacy.pdf',
-    cookiePolicyUrl: 'https://cdn.sanity.io/cookie.pdf',
+    documents: [{ title: 'Statuto', url: 'https://cdn.sanity.io/statute.pdf' }],
   }), {
     name: 'Asso è…',
     shortName: 'Asso è…',
@@ -233,12 +226,8 @@ test('normalizza galleria, rich text e impostazioni associative incomplete', () 
     copyright: '© Asso è…',
     contacts: { email: 'info@example.org', phone: '+39 333 1234567', address: 'Via Roma', postalCode: '80100', city: 'Napoli', province: 'NA' },
     socialLinks: [{ name: 'Facebook', url: 'https://facebook.com/assoe' }],
-    documents: {
-      statuteUrl: 'https://cdn.sanity.io/statute.pdf',
-      regulationUrl: 'https://cdn.sanity.io/regulation.pdf',
-      privacyPolicyUrl: 'https://cdn.sanity.io/privacy.pdf',
-      cookiePolicyUrl: 'https://cdn.sanity.io/cookie.pdf',
-    },
+    documents: [{ title: 'Statuto', url: 'https://cdn.sanity.io/statute.pdf', membership: false }],
+    membershipFormUrl: undefined,
   });
 });
 

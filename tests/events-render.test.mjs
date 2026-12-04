@@ -41,6 +41,7 @@ test('la pagina eventi unifica prossimo appuntamento e passati, nascondendo i pr
       fs.writeFileSync(path.join(fixture, 'src/content/index.ts'), `export const contentRepository = {
         listEvents: async () => ${JSON.stringify(events)},
         getAssociationInfo: async () => null,
+        getAidForm: async () => null,
       };`);
       await build({ root: fixture, configFile: false, base: '/Assoe/', logLevel: 'silent', cacheDir: path.join(fixture, '.astro'),
         vite: { cacheDir: path.join(fixture, '.vite'), resolve: { alias: { '@': path.join(fixture, 'src') } } },

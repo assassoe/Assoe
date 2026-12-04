@@ -124,6 +124,13 @@ export function toAssociationInfo(info: SanityAssociation): AssociationInfo {
   // Un documento precedente conserva il nome intero finché non si configura il nome breve.
   const subtitle = configuredShortName ? associationNamePart(info.associationSubtitle) : undefined;
 
+  const documents = (info.documents ?? []).flatMap((document) => {
+    const title = document?.title?.trim();
+    const url = sanityAssetUrlOrUndefined(document?.url);
+    if (!title || !url || !new URL(url).pathname.toLowerCase().endsWith('.pdf')) return [];
+    return [{ title, url, membership: document?.membership === true }];
+  });
+
   return {
     name: [shortName, subtitle].filter(Boolean).join(' '),
     shortName,
@@ -156,13 +163,8 @@ export function toAssociationInfo(info: SanityAssociation): AssociationInfo {
       const safeUrl = httpsUrlOrUndefined(socialLink.url);
       return socialLink.platform && safeUrl ? [{ name: socialLink.platform, url: safeUrl }] : [];
     }),
-    documents: {
-      statuteUrl: sanityAssetUrlOrUndefined(info.statuteUrl),
-      ...(sanityAssetUrlOrUndefined(info.membershipFormUrl) ? { membershipFormUrl: sanityAssetUrlOrUndefined(info.membershipFormUrl) } : {}),
-      regulationUrl: sanityAssetUrlOrUndefined(info.regulationUrl),
-      privacyPolicyUrl: sanityAssetUrlOrUndefined(info.privacyPolicyUrl),
-      cookiePolicyUrl: sanityAssetUrlOrUndefined(info.cookiePolicyUrl),
-    },
+    documents,
+    membershipFormUrl: documents.find((document) => document.membership)?.url,
   };
 }
 

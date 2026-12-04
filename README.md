@@ -71,6 +71,8 @@ Le pagine dipendono dal contratto in [src/content/types.ts](src/content/types.ts
 
 Lo Studio gestisce informazioni dell’associazione, homepage e avvisi, iniziative nei due ambiti **Iniziative sociali** e **Volontariato**, articoli, eventi e persone. Articoli ed eventi possono essere collegati alle iniziative; gli articoli possono raccontare un evento.
 
+In **Informazioni associazione → Documenti** puoi aggiungere, rinominare e riordinare i PDF pubblicati in Chi siamo. Per collegare un PDF anche all’invito ad associarsi, seleziona «Usa come domanda di iscrizione».
+
 L’ordine delle iniziative e delle sezioni della homepage è editoriale. La configurazione istituzionale delle iniziative è affidata a Danilo ed è accessibile dal menu secondario delle schede.
 
 Per gli articoli si inserisce lo slug breve: il sito aggiunge la data all’URL quando disponibile. Cambiare data o slug può cambiare l’indirizzo pubblico; preservare i vecchi collegamenti attraverso gli alias previsti dal modello.
@@ -138,9 +140,9 @@ Il sito non introduce cookie, tracker, embed o font remoti. Prima della pubblica
 
 ## Modulo «Dona o chiedi»
 
-Il modulo `/dona-o-chiedi/` si configura nello Studio alla voce **Dona o chiedi · modulo**: attivazione, destinatario, testi, sezioni e relativi campi ordinabili. Quando è pubblicato e attivo, la homepage mostra le prime tre sezioni nell’ordine del modulo e un link alla pagina completa. La posizione di «Dona o chiedi» si sceglie in **Homepage → Ordine delle sezioni**. Altrimenti la pagina rimanda ai contatti. WhatsApp usa il telefono dell’associazione, se valido. Le modifiche richiedono una nuova build del sito.
+Il modulo `/dona-o-chiedi/` si configura nello Studio alla voce **Dona o chiedi · modulo**: attivazione, destinatario, testi, sezioni e relativi campi ordinabili. Quando è pubblicato e attivo, la homepage mostra le prime tre sezioni nell’ordine del modulo e un link alla pagina completa. La posizione di «Dona o chiedi» si sceglie in **Homepage → Ordine delle sezioni**. Quando lo disattivi, la pagina propone i contatti e i collegamenti al modulo scompaiono anche da Chi siamo, Sostienici e dal footer. WhatsApp usa il telefono dell’associazione, se valido. Le modifiche richiedono una nuova build del sito.
 
-L’invio usa **FormSubmit**: le segnalazioni arrivano via email e non sono salvate in Sanity. Confermare la casella destinataria tramite l’email del servizio alla prima attivazione e quando cambia; l’indirizzo è pubblico nel codice HTML. Il modulo non accetta allegati e richiede JavaScript; restano disponibili i contatti alternativi.
+L’invio usa **FormSubmit** in background: le segnalazioni arrivano via email e non sono salvate in Sanity. Dopo la conferma del servizio, il sito mostra il ringraziamento e torna alla home dopo 5 secondi. Se l’invio non è confermato, il modulo conserva i dati e permette di riprovare. Confermare la casella destinataria tramite l’email del servizio alla prima attivazione e quando cambia; nel campo **Codice FormSubmit** puoi inserire il codice ricevuto per usare il modulo senza esporre la casella destinataria nel suo HTML. Il modulo non accetta allegati e richiede JavaScript; restano disponibili i contatti alternativi.
 
 
 
