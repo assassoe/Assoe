@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createDom } from './helpers/dom.mjs';
 import { initAidForms } from '../src/scripts/aidForm.ts';
+import { aidFormDeliveryAdapter } from '../src/config/aidFormDelivery.ts';
 
-const markup = (preview = false) => `<form data-aid-form data-aid-preview="${preview}">
+const markup = (preview = false) => `<form data-aid-form data-aid-preview="${preview}" data-aid-confirmation="https://example.org/#inviato" action="https://formsubmit.co/ajax/modulo%40example.org">
   <input type="radio" name="Percorso" value="donation" data-aid-request data-label="Donare" required>
   <input type="radio" name="Percorso" value="need" data-aid-request data-label="Chiedere un bene" required>
   <input type="radio" name="Percorso" value="food" data-aid-request data-label="Banco Alimentare" required>
@@ -16,6 +17,7 @@ const markup = (preview = false) => `<form data-aid-form data-aid-preview="${pre
     <fieldset data-aid-section data-section-id="food" disabled hidden><textarea name="messaggio"></textarea><input name="recapito-banco" required></fieldset>
     <fieldset data-aid-section data-section-id="nuova-sezione" disabled hidden><textarea name="richiesta-nuova" required></textarea></fieldset>
     <button type="submit" disabled>Invia</button>
+    <p data-aid-delivery-status role="status"></p>
   </div>
 </form>`;
 
@@ -73,7 +75,6 @@ test('mostra i campi della sezione scelta ed esclude le altre sezioni da validaz
   assert.equal(custom.has('messaggio'), false);
   select(window, 'donation');
   assert.equal(form.elements.dono.value, 'Coperte');
-  assert.equal(form.dispatchEvent(new window.Event('submit', { cancelable: true })), true);
 });
 
 test('il reset ripristina la scelta vuota e sospende l’invio', async (t) => {
@@ -137,4 +138,74 @@ test('un parametro di sezione non configurato non apre campi o abilita l’invio
   assert.equal(form.querySelector('[data-aid-request]:checked'), null);
   assert.equal(form.querySelector('[data-aid-details]').hidden, true);
   assert.equal(form.querySelector('button').disabled, true);
+});
+
+test('invia senza lasciare il sito del modulo e apre la conferma solo a invio confermato', async (t) => {
+  const window = createDom(t, markup());
+  let confirm;
+  const delivery = t.mock.method(aidFormDeliveryAdapter, 'submit', () => new Promise((resolve) => { confirm = resolve; }));
+  initAidForms();
+  initAidForms();
+  select(window, 'donation');
+  const form = window.document.querySelector('form');
+  form.elements.dono.value = 'Coperte';
+  form.elements.recapito.value = 'Recapito di prova';
+  const send = () => form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  assert.equal(send(), false);
+  assert.equal(form.getAttribute('aria-busy'), 'true');
+  assert.equal(form.querySelector('button').disabled, true);
+  assert.match(form.querySelector('[data-aid-delivery-status]').textContent, /in corso/);
+  assert.equal(window.location.href, 'https://example.org/');
+  assert.equal(send(), false);
+  select(window, 'food');
+  assert.equal(form.querySelector('button').disabled, true);
+  assert.equal(delivery.mock.callCount(), 1);
+  const [action, data] = delivery.mock.calls[0].arguments;
+  assert.equal(action, form.action);
+  assert.equal(data.get('dono'), 'Coperte');
+  assert.equal(data.get('Tipo di richiesta'), 'Donare');
+  assert.equal(data.has('bisogno'), false);
+  assert.equal(data.has('messaggio'), false);
+  confirm();
+  await new Promise(setImmediate);
+  assert.equal(window.location.href, 'https://example.org/#inviato');
+});
+
+test('un errore mantiene i dati, annuncia il problema e consente di riprovare', async (t) => {
+  const window = createDom(t, markup());
+  const delivery = t.mock.method(aidFormDeliveryAdapter, 'submit', async () => { throw new Error('Invio non confermato'); });
+  initAidForms();
+  select(window, 'donation');
+  const form = window.document.querySelector('form');
+  form.elements.dono.value = 'Coperte';
+  form.elements.recapito.value = 'Recapito di prova';
+  form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(window.location.href, 'https://example.org/');
+  assert.equal(form.hasAttribute('aria-busy'), false);
+  assert.equal(form.querySelector('button').disabled, false);
+  assert.equal(form.querySelector('button').textContent, 'Invia');
+  assert.match(form.querySelector('[data-aid-delivery-status]').textContent, /Non è stato possibile confermare/);
+  assert.equal(form.elements.dono.value, 'Coperte');
+  assert.equal(form.elements.recapito.value, 'Recapito di prova');
+  delivery.mock.mockImplementation(async () => {});
+  form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(delivery.mock.callCount(), 2);
+  assert.equal(window.location.href, 'https://example.org/#inviato');
+});
+
+test('campi incompleti, scelta assente e anteprima non inviano richieste', (t) => {
+  const window = createDom(t, markup());
+  const delivery = t.mock.method(aidFormDeliveryAdapter, 'submit', async () => {});
+  initAidForms();
+  const form = window.document.querySelector('form');
+  assert.equal(form.dispatchEvent(new window.Event('submit', { cancelable: true })), false);
+  select(window, 'donation');
+  assert.equal(form.dispatchEvent(new window.Event('submit', { cancelable: true })), false);
+  form.elements.dono.value = 'Coperte';
+  form.elements.recapito.value = 'Recapito di prova';
+  form.dataset.aidPreview = 'true';
+  assert.equal(form.dispatchEvent(new window.Event('submit', { cancelable: true })), false);
+  assert.equal(delivery.mock.callCount(), 0);
 });
