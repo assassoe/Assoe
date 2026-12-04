@@ -1,6 +1,5 @@
 import { emailAddressOrUndefined } from './url.ts';
 import { legacyAidFormSections } from './legacyAidForm.ts';
-import { parseAidFormDelivery, type AidFormDelivery } from './aidFormDelivery.ts';
 
 export const AID_FIELD_TYPES = [
   { value: 'radio', title: 'Scelta singola con pulsanti' },
@@ -32,7 +31,6 @@ export interface AidFormSettings {
   introduction: string;
   recipientEmail: string;
   submitLabel: string;
-  delivery: AidFormDelivery;
   sections: AidFormSection[];
 }
 
@@ -50,7 +48,6 @@ export const INITIAL_AID_FORM = {
   title: 'Dona o chiedi un aiuto',
   introduction: 'Vuoi donare un bene, cerchi qualcosa o vorresti un aiuto alimentare? Scrivi ad Asso è… La Strada Ci Insegna ODV: i volontari valuteranno la segnalazione e ti ricontatteranno.',
   submitLabel: 'Invia la segnalazione',
-  delivery: { provider: 'formsubmit' },
   sections: [
     {
       _key: 'donation', _type: 'aidFormSection', title: 'Ho qualcosa da donare',
@@ -161,7 +158,6 @@ export function parseAidForm(value: unknown): AidFormSettings | null {
   if (!recipientEmail) throw new Error('Inserisci un’email destinataria valida.');
   return {
     title, introduction, recipientEmail, submitLabel,
-    delivery: parseAidFormDelivery(form.delivery),
     sections: parseSections(form.sections ?? legacyAidFormSections(form)),
   };
 }

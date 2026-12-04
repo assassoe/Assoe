@@ -170,7 +170,6 @@ export const homeNoticesQuery = `*[_type == "homeSettings"][0].notices[] {
 
 export const aidFormQuery = `*[_type == "aidForm" && _id == "aidForm"][0] {
   enabled, title, introduction, recipientEmail, submitLabel,
-  delivery { provider, appsScriptUrl },
   sections[] {
     _key, title, description,
     fields[] { _key, label, kind, required, help, options }

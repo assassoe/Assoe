@@ -1,7 +1,8 @@
 ---
 import type { AidFormSettings } from '@/content/types';
 import AidFormField from '@/components/AidFormField.astro';
-import { aidFormDelivery } from '@/utils/aidFormDelivery';
+import { aidFormDeliveryAdapter } from '@/config/aidFormDelivery';
+import { createFormDeliveryConfig } from '@/utils/aidFormDelivery';
 import { sitePath } from '@/utils/sitePath';
 
 interface Props {
@@ -12,7 +13,10 @@ interface Props {
 
 const { settings, preview = false } = Astro.props;
 const confirmationUrl = new URL(sitePath('/dona-o-chiedi/grazie/'), Astro.site).href;
-const delivery = aidFormDelivery(settings, confirmationUrl);
+const delivery = createFormDeliveryConfig(aidFormDeliveryAdapter, {
+  recipientEmail: settings.recipientEmail,
+  confirmationUrl,
+});
 ---
 
 <form id="modulo-aiuto" class="aid-form" data-aid-form data-aid-preview={preview ? 'true' : 'false'} action={preview ? undefined : delivery.action} method="POST" aria-label="Segnalazione di donazioni o richieste di aiuto">

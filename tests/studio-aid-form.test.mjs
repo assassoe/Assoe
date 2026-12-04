@@ -18,7 +18,6 @@ const compiled = ts.transpileModule(source, {
 }).outputText
   .replace("from 'sanity'", `from ${JSON.stringify(sanityUrl)}`)
   .replace("from '../../shared/aidForm'", `from ${JSON.stringify(pathToFileURL(`${root}shared/aidForm.ts`).href)}`)
-  .replace("from '../../shared/aidFormDelivery'", `from ${JSON.stringify(pathToFileURL(`${root}shared/aidFormDelivery.ts`).href)}`)
   .replace("import { AidFormInput } from './AidFormInput';", 'const AidFormInput = () => null;');
 const { aidForm, aidFormField } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 const schema = createSchema({ name: 'aid-form', types: [aidForm, aidFormField] });
@@ -76,16 +75,9 @@ test('i vecchi fields, requestLabels e showFor sono riconosciuti e conservati se
   assert.deepEqual(result.markers, []);
 });
 
-test('il servizio di invio nasce su FormSubmit e Google richiede un endpoint pubblico valido', async () => {
-  assert.equal(aidForm.initialValue.delivery.provider, 'formsubmit');
-  const delivery = aidForm.fields.find(({ name }) => name === 'delivery');
-  const url = delivery.fields.find(({ name }) => name === 'appsScriptUrl');
-  assert.equal(url.hidden({ parent: { provider: 'formsubmit' } }), true);
-  assert.equal(url.hidden({ parent: { provider: 'googleAppsScript' } }), false);
-  for (const appsScriptUrl of [undefined, 'https://evil.example/exec', 'https://script.google.com/macros/s/example/dev']) {
-    const result = await validate(document({ enabled: true, recipientEmail: 'segreteria@example.org', delivery: { provider: 'googleAppsScript', appsScriptUrl } }));
-    assert.ok(result.markers.some(({ level }) => level === 'error'));
-  }
-  const valid = await validate(document({ enabled: true, recipientEmail: 'segreteria@example.org', delivery: { provider: 'googleAppsScript', appsScriptUrl: 'https://script.google.com/macros/s/example-deployment/exec' } }));
+test('lo Studio richiede soltanto il destinatario senza configurazioni di servizi alternativi', async () => {
+  assert.equal(aidForm.fields.some(({ name }) => name === 'delivery'), false);
+  assert.equal(Object.hasOwn(aidForm.initialValue, 'delivery'), false);
+  const valid = await validate(document({ enabled: true, recipientEmail: 'segreteria@example.org' }));
   assert.equal(valid.markers.some(({ level }) => level === 'error'), false);
 });
