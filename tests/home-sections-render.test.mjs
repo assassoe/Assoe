@@ -268,15 +268,12 @@ Astro.locals.associationInfo = Promise.resolve(${JSON.stringify(identity)});
   assert.ok(document('modulo-sospeso').querySelector('a[href="/Assoe/chi-siamo/#contatti"]'));
   const thanks = document('dona-o-chiedi/grazie');
   assert.equal(thanks.querySelector('meta[name="robots"]').content, 'noindex,nofollow');
-  assert.match(thanks.body.textContent, /Tra 5 secondi/);
-  const redirectScript = [...thanks.querySelectorAll('script')].find(({ textContent }) => textContent.includes('location.replace'));
-  let destination;
-  let delay;
-  const runRedirect = new Function('window', redirectScript.textContent);
-  runRedirect({ setTimeout(callback, milliseconds) { delay = milliseconds; callback(); }, location: { replace(value) { destination = value; } } });
-  assert.equal(delay, 5000);
-  assert.equal(destination, '/Assoe/');
-  assert.equal(thanks.querySelector('.button').getAttribute('href'), '/Assoe/');
+  const homeLink = thanks.querySelector('main a[href="/Assoe/"]');
+  assert.equal(homeLink?.textContent, 'Torna alla homepage');
+  assert.equal(thanks.querySelector('meta[http-equiv="refresh"]'), null);
+  for (const script of thanks.querySelectorAll('script')) {
+    assert.doesNotMatch(script.textContent, /location\.(?:replace|assign|href)/);
+  }
   const security = fs.readFileSync(path.join(fixture, 'dist/.well-known/security.txt'), 'utf8');
   assert.match(security, /^Contact: mailto:contatti-cms@example.org\nExpires: /);
   assert.ok(new Date(security.match(/^Expires: (.+)$/m)[1]).getTime() > Date.now());
