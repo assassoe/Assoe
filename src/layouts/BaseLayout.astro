@@ -19,6 +19,7 @@ interface Props {
   association?: AssociationInfo | null;
   navigationPath?: string;
   noindex?: boolean;
+  aidFormEnabled?: boolean;
 }
 
 const {
@@ -29,6 +30,7 @@ const {
 const association = providedAssociation === undefined
   ? await getPageAssociation(Astro.locals, contentRepository)
   : providedAssociation;
+const aidFormEnabled = Astro.props.aidFormEnabled ?? Boolean(await contentRepository.getAidForm());
 const name = association?.name ?? SITE_NAME;
 const title = pageTitle ? `${pageTitle} | ${name}` : name;
 const description = Astro.props.description?.trim()
@@ -100,6 +102,6 @@ const isCurrent = (href: string) => href === homePath ? currentPath === homePath
       </div>
     </header>
     <slot />
-    <SiteFooter association={association} />
+    <SiteFooter {association} {aidFormEnabled} />
   </body>
 </html>

@@ -1,13 +1,12 @@
-import { emailAddressOrUndefined } from '../../shared/url.ts';
+import { formSubmitRecipient, isFormSubmitCode } from '../../shared/formSubmitRecipient.ts';
 import type { FormDeliveryAdapter } from './aidFormDelivery.ts';
 
 export const formSubmitAdapter: FormDeliveryAdapter = {
-  createConfig({ recipientEmail, confirmationUrl }) {
-    const email = emailAddressOrUndefined(recipientEmail);
-    if (!email) throw new Error('Email destinataria del modulo non valida.');
+  createConfig({ recipient, confirmationUrl }) {
+    const destination = formSubmitRecipient(recipient, isFormSubmitCode(recipient) ? recipient : undefined);
 
     return {
-      action: `https://formsubmit.co/ajax/${encodeURIComponent(email)}`,
+      action: `https://formsubmit.co/ajax/${encodeURIComponent(destination)}`,
       confirmationUrl,
       honeypotName: '_honey',
       hiddenFields: [

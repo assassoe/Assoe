@@ -42,6 +42,7 @@ const current = async () => JSON.parse(await fs.readFile(${JSON.stringify(data)}
 export const contentRepository = {
   listInitiatives: current,
   getAssociationInfo: async () => null,
+  getAidForm: async () => null,
   getInitiativeBySlug: async (slug: string) => {
     const record = (await current()).find((i: {slug: string}) => i.slug === slug);
     return record ? {...record, relatedArticles: record.relatedArticles ?? [], relatedEvents: []} : null;
@@ -51,7 +52,12 @@ export const contentRepository = {
   let records = [...Array.from({ length: 7 }, (_, i) => record('original-' + i)), record('social-only', 'social')];
   const save = () => fs.writeFileSync(data, JSON.stringify(records));
   save();
-  server = await dev({ root, configFile: false, base: '/Assoe/', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 }, integrations: [liveInitiativeArchives()], vite: { resolve: { alias: { '@': path.join(root, 'src') } } } });
+  server = await dev({
+    root, configFile: false, base: '/Assoe/', logLevel: 'silent',
+    cacheDir: path.join(root, '.astro'), server: { host: '127.0.0.1', port: 0 },
+    integrations: [liveInitiativeArchives()],
+    vite: { cacheDir: path.join(root, '.vite'), resolve: { alias: { '@': path.join(root, 'src') } } },
+  });
   const read = async (pathname) => {
     const response = await fetch(`http://127.0.0.1:${server.address.port}/Assoe${pathname}`, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
     return { status: response.status, location: response.headers.get('location'), html: await response.text() };

@@ -282,6 +282,9 @@ p { line-height: 1.65; }
 .about-contact__channels a { color: var(--surface); text-decoration-color: var(--yellow); text-underline-offset: .25em; }
 .about-contact__channels a:hover { color: var(--yellow-light); }
 .about-contact__channels ul { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; padding: 0; margin: 0; list-style: none; }
+.about-contact__aid { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 1.5rem; border-top: 1px solid var(--green); }
+.about-contact__panel:not(.about-contact__panel--split) .about-contact__aid { margin-top: 1.5rem; }
+.about-contact__aid p { margin: .35rem 0 0; color: var(--green-soft); }
 .about-contact :focus-visible { outline-color: var(--surface); }
 .support-page__intro { max-width: 49rem; padding-bottom: 1.5rem; }
 .support-method { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; scroll-margin-top: 1.5rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 1.5rem; }

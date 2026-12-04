@@ -112,13 +112,8 @@ export interface AssociationInfo {
   copyright?: string;
   contacts: ContactInfo;
   socialLinks: Array<{ name: string; url: string }>;
-  documents: {
-    statuteUrl?: string;
-    membershipFormUrl?: string;
-    regulationUrl?: string;
-    privacyPolicyUrl?: string;
-    cookiePolicyUrl?: string;
-  };
+  documents: Array<{ title: string; url: string; membership: boolean }>;
+  membershipFormUrl?: string;
 }
 
 export interface HomeNotice {

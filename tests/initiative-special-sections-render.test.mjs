@@ -47,6 +47,7 @@ const {src, alt, variant} = Astro.props;
     const initiatives = ${JSON.stringify(initiatives)};
     export const contentRepository = {
       getAssociationInfo: async () => null,
+      getAidForm: async () => null,
       listInitiatives: async () => initiatives,
       getInitiativeBySlug: async (slug: string) => initiatives.find((item) => item.slug === slug),
     };`);

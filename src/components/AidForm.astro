@@ -14,7 +14,7 @@ interface Props {
 const { settings, preview = false } = Astro.props;
 const confirmationUrl = new URL(sitePath('/dona-o-chiedi/grazie/'), Astro.site).href;
 const delivery = createFormDeliveryConfig(aidFormDeliveryAdapter, {
-  recipientEmail: settings.recipientEmail,
+  recipient: settings.recipient,
   confirmationUrl,
 });
 ---

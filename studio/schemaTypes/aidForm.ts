@@ -33,7 +33,8 @@ export const aidForm = defineType({
     defineField({ name: 'enabled', title: 'Modulo attivo', type: 'boolean', description: 'Attiva dopo aver controllato sezioni, campi, recapito e informativa. Se sospeso, il sito rimanda ai contatti dell’associazione.' }),
     defineField({ name: 'title', title: 'Titolo della pagina', type: 'string', validation: (rule) => rule.max(100) }),
     defineField({ name: 'introduction', title: 'Testo introduttivo', type: 'text', rows: 4, validation: (rule) => rule.max(1500) }),
-    defineField({ name: 'recipientEmail', title: 'Email che riceve le segnalazioni', type: 'string', description: 'Usa una casella dell’associazione. FormSubmit richiede la conferma via email alla prima attivazione e quando cambi destinatario. Questo indirizzo è pubblico nel codice del modulo: non inserire credenziali o dati riservati.' }),
+    defineField({ name: 'formSubmitCode', title: 'Codice FormSubmit', type: 'string', description: 'Incolla il codice di 32 caratteri ricevuto dopo la conferma della casella. Con il codice, l’indirizzo destinatario non compare nel modulo pubblico.' }),
+    defineField({ name: 'recipientEmail', title: 'Email che riceve le segnalazioni', type: 'string', hidden: ({ document }) => Boolean(document?.formSubmitCode), description: 'Per attivare una casella inserisci l’indirizzo e conferma l’email di FormSubmit. Puoi poi sostituirlo con il codice ricevuto.' }),
     defineField({ name: 'submitLabel', title: 'Testo del pulsante di invio', type: 'string', validation: (rule) => rule.max(60) }),
     defineField({
       name: 'sections', title: 'Sezioni del modulo', type: 'array',

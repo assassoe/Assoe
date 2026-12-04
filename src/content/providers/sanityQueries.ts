@@ -1,3 +1,4 @@
+import { legacyAssociationDocuments } from '../../../shared/associationDocuments.ts';
 const initiativeImageProjection = `"image": image {
   "url": asset->url,
   "width": asset->metadata.dimensions.width,
@@ -169,7 +170,7 @@ export const homeNoticesQuery = `*[_type == "homeSettings"][0].notices[] {
 }`;
 
 export const aidFormQuery = `*[_type == "aidForm" && _id == "aidForm"][0] {
-  enabled, title, introduction, recipientEmail, submitLabel,
+  enabled, title, introduction, recipientEmail, formSubmitCode, submitLabel,
   sections[] {
     _key, title, description,
     fields[] { _key, label, kind, required, help, options }
@@ -202,9 +203,9 @@ export const associationQuery = `*[_type == "siteSettings" && (defined(associati
     province
   },
   socialLinks[] { platform, url },
-  "statuteUrl": statute.asset->url,
-  "membershipFormUrl": membershipForm.asset->url,
-  "regulationUrl": regulation.asset->url,
-  "privacyPolicyUrl": privacyPolicy.asset->url,
-  "cookiePolicyUrl": cookiePolicy.asset->url
+  "documents": select(defined(documents) || documentsMigrated == true =>
+    coalesce(documents[]{title, membership, "url": file.asset->url}, []),
+    [${legacyAssociationDocuments.map(({ field, title }) =>
+      `{"title": ${JSON.stringify(title)}, "membership": ${field === 'membershipForm'}, "url": ${field}.asset->url}`
+    ).join(', ')}])
 }`;

@@ -1,7 +1,7 @@
 import { httpsUrlOrUndefined } from '../../shared/url.ts';
 
 export interface FormDeliveryInput {
-  recipientEmail: string;
+  recipient: string;
   confirmationUrl: string;
 }
 
